@@ -7,7 +7,7 @@ Selamat datang di portal resmi **Sistem Informasi Keuangan dan Aset Wakaf** **Ma
 
 ## 📍 Profil & Identitas Masjid
 * **Nama Masjid:** Masjid Jamie Al-Istiqomah
-* **Alamat Sekretariat:** Kp. Karangiyuh, Jl. Cisurian–Cihateup, Desa Rajamandala, Kec. Rajapolah, Kab. Tasikmalaya, Jawa Barat
+* **Alamat Sekretariat:** Kp. Karangiyuh, RT-03/RW-05 Jl. Cisurian–Cihateup, Desa Rajamandala, Kec. Rajapolah, Kab. Tasikmalaya, Jawa Barat
 
 ---
 
