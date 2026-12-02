@@ -1223,9 +1223,9 @@
         const judulLaporan = document.getElementById("judulPeriode")?.textContent || "Laporan Keuangan Masjid";
         const urlHalaman = window.location.href;
         
-        const pesan = `Portal Transparansi Keuangan Masjid Jamie Al-Istiqomah (Kp. Karangiyuh, Rajapolah)\n\nLihat informasi dan rincian selengkapnya melalui tautan berikut:\n${urlHalaman}`;
+        const pesan = `Portal Transparansi Keuangan Masjid Jamie Al-Istiqomah (Kp. Karangiyuh, Rajamandala, Rajapolah)\n\nLihat informasi dan rincian selengkapnya melalui tautan berikut:\n${urlHalaman}`;
         
-        const urlWA = `https://wa.me{encodeURIComponent(pesan)}`;
+        const urlWA = `https://wa.me?text=${encodeURIComponent(pesan)}`;
         window.open(urlWA, '_blank');
     }
 
