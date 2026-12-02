@@ -7,7 +7,6 @@ Selamat datang di portal resmi **Sistem Informasi Keuangan dan Aset Wakaf** **Ma
 
 ## 📍 Profil & Identitas Masjid
 * **Nama Masjid:** Masjid Jamie Al-Istiqomah
-* **Lembaga Pengelola:** Pengelola Masjid Jamie Al-Istiqomah
 * **Alamat Sekretariat:** Kp. Karangiyuh, Jl. Cisurian–Cihateup, Desa Rajamandala, Kec. Rajapolah, Kab. Tasikmalaya, Jawa Barat
 
 ---
@@ -51,7 +50,7 @@ Kas-Masjid/
 ---
 
 ## 🤝 Layanan Informasi & Konfirmasi Jamaah
-Apabila terdapat kekeliruan penulisan nama wakif, luas tanah, lokasi, maupun pertanyaan terkait laporan keuangan, jamaah atau ahli waris dapat menghubungi **PENGELOLA Masjid Jamie Al-Istiqomah** secara langsung di sekretariat masjid.
+Apabila terdapat kekeliruan penulisan nama wakif, luas tanah, lokasi, maupun pertanyaan terkait laporan keuangan, jamaah dapat menghubungi **PENGELOLA Masjid Jamie Al-Istiqomah** secara langsung di sekretariat masjid.
 
 > *"Sesungguhnya yang (pantas) memakmurkan masjid-masjid Allah hanyalah orang yang beriman kepada Allah dan hari Akhir, mendirikan salat, menunaikan zakat, serta tidak takut (kepada siapa pun) selain Allah. Mereka itulah yang diharapkan termasuk golongan orang-orang yang mendapat petunjuk."* **(QS. At-Taubah: 18)**
 
