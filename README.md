@@ -33,7 +33,7 @@ Portal ini menyajikan empat pilar pencatatan keuangan masjid secara terpisah aga
 * **📊 Ringkasan Saldo Otomatis:** Menampilkan Saldo Awal, Total Pemasukan, Total Pengeluaran, dan Saldo Akhir secara akurat.
 * **🗂️ Arsip Lembar Terstruktur:** Memudahkan penelusuran riwayat laporan per lembar atau periode pencatatan.
 * **🔍 Pencarian Cepat:** Filter transaksi secara instan berdasarkan kata kunci uraian maupun tanggal.
-* **📥 Ekspor Excel (CSV) & Cetak PDF:** Mendukung pengunduhan data ke format spreadsheet serta tata letak siap cetak (A4) lengkap dengan kolom pengesahan Masjid.
+* **📥 Berbagi WA & Cetak PDF:** Mendukung pengunduhan data ke format Pdf serta tata letak siap cetak (A4).
 
 ---
 
