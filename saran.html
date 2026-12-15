@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+  <title>Forum Masjid Al-Istiqomah — Aspirasi & Tanya Jawab</title>
+  <meta name="description" content="Forum diskusi terbuka jamaah dan pengurus Masjid Jamie Al-Istiqomah Kp. Karangiyuh, Desa Rajamandala, Rajapolah, Tasikmalaya.">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <style>
+    :root {
+      --wa-header: #073621;
+      --wa-header-deep: #042114;
+      --wa-accent: #d4af37;
+      --wa-accent-soft: #f3e5ab;
+      --wa-bg: #efeae2;
+      --wa-bubble-in: #ffffff;
+      --wa-bubble-out: #d9fdd3;
+      --wa-bubble-out-border: #b8e8b0;
+      --wa-btn: #0f6b41;
+      --wa-btn-hover: #148551;
+      --text-main: #111b21;
+      --text-muted: #667781;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      background-color: #d1d7db;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    .chat-app {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      background-color: var(--wa-bg);
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.18);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* =========================================================
+       1. TOP BAR TETAP (PERSIS HEADER WHATSAPP)
+       ========================================================= */
+    .chat-header {
+      flex-shrink: 0;
+      height: 58px;
+      background: linear-gradient(180deg, var(--wa-header) 0%, var(--wa-header-deep) 100%);
+      border-bottom: 2px solid var(--wa-accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 8px;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      color: #ffffff;
+      text-decoration: none;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-back:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn-back:active { background: rgba(255, 255, 255, 0.24); }
+
+    .mosque-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #13653f 0%, #052618 100%);
+      border: 1.5px solid var(--wa-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-info { min-width: 0; }
+
+    .header-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 11.5px;
+      color: var(--wa-accent-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.9;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-header {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      color: var(--wa-accent-soft);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon-header:hover {
+      background: rgba(212, 175, 55, 0.22);
+      color: #ffffff;
+    }
+
+    .btn-icon-header.admin-active {
+      background: linear-gradient(135deg, #d4af37 0%, #b59124 100%);
+      color: #052618;
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.6);
+    }
+
+    /* =========================================================
+       2. AREA SCROLL OBROLAN & KOTAK INFO FORUM
+       ========================================================= */
+    .chat-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+      background-color: #efeae2;
+      background-image:
+        radial-gradient(rgba(15, 81, 50, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(212, 175, 55, 0.08) 1px, #efeae2 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    .forum-notice-box {
+      align-self: center;
+      max-width: 92%;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #5c4010;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .forum-notice-box strong { color: #073621; }
+
+    .date-divider {
+      align-self: center;
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #54656f;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      margin: 4px 0;
+      text-align: center;
+    }
+
+    /* =========================================================
+       3. GELEMBUNG CHAT (JAMAAH DI KIRI, PENGURUS DI KANAN)
+       ========================================================= */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
+      position: relative;
+      animation: munculPesan 0.2s ease-out;
+    }
+
+    @keyframes munculPesan {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.jamaah { align-self: flex-start; }
+    .msg-row.pengurus { align-self: flex-end; }
+    .msg-row.is-sending { opacity: 0.78; }
+
+    .bubble {
+      padding: 7px 11px 6px 11px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13);
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .msg-row.jamaah .bubble {
+      background-color: var(--wa-bubble-in);
+      border-top-left-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .msg-row.jamaah .bubble::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -7px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid var(--wa-bubble-in);
+      border-left: 8px solid transparent;
+    }
+
+    .msg-row.pengurus .bubble {
+      background: linear-gradient(180deg, #dcfce7 0%, #d1fae5 100%);
+      border-top-right-radius: 2px;
+      border: 1px solid #86efac;
+    }
+
+    .msg-row.pengurus .bubble::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -7px;
+      width: 0;
+      height: 0;
+      border-top: 8px solid #dcfce7;
+      border-right: 8px solid transparent;
+    }
+
+    .sender-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .sender-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f5132;
+    }
+
+    .sender-name.hamba-Alloh {
+      color: #6b7280;
+      font-style: italic;
+    }
+
+    .badge-pengurus {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #073621 0%, #0f5132 100%);
+      color: #f3e5ab;
+      border: 1px solid var(--wa-accent);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 50px;
+      letter-spacing: 0.2px;
+    }
+
+    .quoted-reply {
+      background-color: rgba(0, 0, 0, 0.05);
+      border-left: 3.5px solid #0f5132;
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+      font-size: 11.5px;
+    }
+
+    .quoted-reply .q-name {
+      font-weight: 700;
+      color: #0f5132;
+      margin-bottom: 1px;
+    }
+
+    .quoted-reply .q-text {
+      color: #4b5563;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .msg-text {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-main);
+      white-space: pre-wrap;
+    }
+
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: auto;
+    }
+
+    .btn-msg-action {
+      background: transparent;
+      border: none;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 4px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-msg-action.edit { color: #0f5132; }
+    .btn-msg-action.edit:hover { background: rgba(15, 81, 50, 0.1); }
+    .btn-msg-action.reply { color: #0369a1; }
+    .btn-msg-action.reply:hover { background: rgba(3, 105, 161, 0.1); }
+    .btn-msg-action.delete { color: var(--danger); }
+    .btn-msg-action.delete:hover { background: rgba(220, 38, 38, 0.1); }
+
+    .msg-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .edited-tag {
+      font-style: italic;
+      font-size: 10px;
+      color: #6b7280;
+    }
+
+    .status-tick {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-tick.sent {
+      color: #0284c7;
+    }
+
+    /* =========================================================
+       4. BILAH KETIK DI BAWAH (PERSIS KOLOM KETIK WHATSAPP)
+       ========================================================= */
+    .chat-footer {
+      flex-shrink: 0;
+      background-color: #f0f2f5;
+      border-top: 1px solid #d1d7db;
+      padding: 8px 10px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 4px));
+      z-index: 50;
+    }
+
+    .active-bar-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border-left: 4px solid #0f5132;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .active-bar-preview.mode-edit {
+      border-left-color: var(--wa-accent);
+      background: #fffbeb;
+    }
+
+    .preview-content { min-width: 0; flex: 1; }
+    .preview-label { font-weight: 700; color: #0f5132; font-size: 11px; }
+    .preview-text { color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-close-preview { background: transparent; border: none; font-size: 16px; color: #6b7280; cursor: pointer; padding: 2px 6px; }
+
+    .identity-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      width: 100%;
+    }
+
+    .identity-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #54656f;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .input-nama {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #d1d7db;
+      border-radius: 16px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .input-nama.admin-locked {
+      background: #dcfce7;
+      color: #073621;
+      font-weight: 700;
+      border-color: #86efac;
+    }
+
+    .btn-hamba {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-hamba:hover { background: #e2e8f0; }
+
+    .compose-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .input-pesan {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid #d1d7db;
+      border-radius: 22px;
+      padding: 9px 15px;
+      font-size: 14px;
+      line-height: 1.35;
+      max-height: 110px;
+      min-height: 40px;
+      resize: none;
+      outline: none;
+      color: var(--text-main);
+    }
+
+    .input-pesan:focus { border-color: #0f6b41; }
+
+    .btn-send-wa {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #128c53 0%, #07472a 100%);
+      border: 1.5px solid var(--wa-accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(7, 54, 33, 0.3);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-send-wa:hover { background: var(--wa-btn-hover); transform: scale(1.04); }
+    .btn-send-wa:active { transform: scale(0.95); }
+    .btn-send-wa:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Modal Login PIN Pengurus & Toast Notifikasi */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 14px;
+      border-top: 4px solid var(--wa-accent);
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    .modal-box h3 { font-size: 16px; color: #073621; margin-bottom: 6px; }
+    .modal-box p { font-size: 12.5px; color: #54656f; margin-bottom: 14px; }
+
+    .input-pin {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 4px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input-pin:focus { border-color: #0f5132; }
+
+    .modal-btns { display: flex; gap: 8px; }
+    .modal-btns button { flex: 1; padding: 9px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; }
+    .btn-batal { background: #e5e7eb; color: #374151; }
+    .btn-masuk-admin { background: #073621; color: #f3e5ab; }
+
+    .toast-chat {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #073621;
+      color: #f3e5ab;
+      border: 1px solid var(--wa-accent);
+      padding: 7px 16px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 300;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast-chat.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="chat-app" id="chatApp">
+    <header class="chat-header">
+      <div class="header-left">
+        <a href="index.html" class="btn-back" title="Kembali ke Portal Keuangan">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </a>
+        <div class="mosque-avatar">🕌</div>
+        <div class="header-info">
+          <div class="header-title">Forum Masjid Al-Istiqomah</div>
+          <div class="header-subtitle" id="headerSubtitle">Ruang Aspirasi & Tanya Jawab Transparansi</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button type="button" class="btn-icon-header" onclick="muatPesan(true)" title="Segarkan Obrolan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <button type="button" class="btn-icon-header" id="btnAdminLock" onclick="bukaModalAdmin()" title="Mode Pengurus Masjid">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat-body" id="chatBody">
+      <div class="forum-notice-box">
+        🔒 <strong>Forum Terbuka Masjid Jamie Al-Istiqomah</strong> — Wadah resmi bagi jamaah &amp; warga untuk menyampaikan saran, masukan, serta pertanyaan seputar laporan keuangan dan kegiatan masjid. Gunakan bahasa yang santun dan membangun. Anda bebas menulis menggunakan nama sendiri atau sebagai <strong>Hamba Alloh</strong>.
+      </div>
+
+      <div id="chatMessages" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="date-divider">Memuat percakapan forum...</div>
+      </div>
+    </main>
+
+    <footer class="chat-footer">
+      <div class="active-bar-preview" id="activePreview">
+        <div class="preview-content">
+          <div class="preview-label" id="previewLabel">Membalas pesan</div>
+          <div class="preview-text" id="previewText">...</div>
+        </div>
+        <button type="button" class="btn-close-preview" onclick="batalAksi()" title="Batal">&times;</button>
+      </div>
+
+      <div class="identity-bar">
+        <span class="identity-label">Pengirim:</span>
+        <input type="text" id="inputNama" class="input-nama" placeholder="Nama Anda (atau Hamba Alloh)" maxlength="40">
+        <button type="button" class="btn-hamba" id="btnHambaAlloh" onclick="setHambaAlloh()">Hamba Alloh</button>
+      </div>
+
+      <div class="compose-row">
+        <textarea id="inputPesan" class="input-pesan" rows="1" placeholder="Ketik saran atau pertanyaan..." oninput="autoResizeTextarea(this)"></textarea>
+        <button type="button" id="btnKirim" class="btn-send-wa" onclick="kirimPesan()" title="Kirim Pesan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="modal-overlay" id="modalAdmin">
+    <div class="modal-box">
+      <h3>🔐 Mode Pengurus Masjid</h3>
+      <p>Masukkan PIN Pengurus untuk membalas atas nama Pengurus Masjid atau menghapus pesan yang tidak pantas.</p>
+      <input type="password" id="inputPinAdmin" class="input-pin" placeholder="••••••" maxlength="20" onkeydown="if(event.key==='Enter') verifikasiAdmin()">
+      <div class="modal-btns">
+        <button type="button" class="btn-batal" onclick="tutupModalAdmin()">Batal</button>
+        <button type="button" class="btn-masuk-admin" onclick="verifikasiAdmin()">Aktifkan</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-chat" id="toastChat">Pesan terkirim</div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAoUVPY7dOHIobwczkcI0FpmxKg8ivN8ZAdbEn_WzTBq6X8IkJ7N--L9sDMgaCy3UA/exec";
+
+    function dapatkanDeviceId() {
+      let id = localStorage.getItem("masjid_device_id");
+      if (!id) {
+        id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem("masjid_device_id", id);
+      }
+      return id;
+    }
+
+    const DEVICE_ID = dapatkanDeviceId();
+    let adminPin = sessionStorage.getItem("masjid_admin_pin") || "";
+    let isAdmin = Boolean(adminPin);
+    let daftarPesan = [];
+    let modeAksi = null;
+    let sedangMengirim = false;
+    let sedangMemuat = false;
+
+    function tampilkanToast(teks) {
+      const el = document.getElementById("toastChat");
+      el.textContent = teks;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 110) + "px";
+    }
+
+    function setHambaAlloh() {
+      if (isAdmin) return;
+      const inputNama = document.getElementById("inputNama");
+      inputNama.value = "Hamba Alloh";
+      localStorage.setItem("masjid_nama_terakhir", "Hamba Alloh");
+      tampilkanToast("Nama diatur ke Hamba Alloh");
+    }
+
+    function formatTanggalDivider(isoStr) {
+      if (!isoStr) return "Hari Ini";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "Forum Masjid";
+      return d.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    function formatJamMenit(isoStr) {
+      if (!isoStr) return "";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "";
+      return d.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }) + " WIB";
+    }
+
+    function renderChat() {
+      const container = document.getElementById("chatMessages");
+      if (!daftarPesan || daftarPesan.length === 0) {
+        container.innerHTML = `<div class="date-divider">Belum ada pesan. Jadilah jamaah pertama yang menyampaikan saran atau pertanyaan.</div>`;
+        return;
+      }
+
+      container.innerHTML = "";
+      let tanggalTerakhir = "";
+
+      daftarPesan.forEach((item) => {
+        const labelTanggal = formatTanggalDivider(item.waktu);
+        if (labelTanggal !== tanggalTerakhir) {
+          tanggalTerakhir = labelTanggal;
+          const divDate = document.createElement("div");
+          divDate.className = "date-divider";
+          divDate.textContent = labelTanggal;
+          container.appendChild(divDate);
+        }
+
+        const isPengurus = item.peran === "pengurus";
+        const milikSaya = !isPengurus && item.device_id === DEVICE_ID;
+        const namaTampil = isPengurus ? "Pengurus Masjid" : (item.nama || "Hamba Alloh");
+        const isHambaAlloh = !isPengurus && namaTampil.toLowerCase() === "hamba Alloh";
+
+        const row = document.createElement("div");
+        row.className = `msg-row ${isPengurus ? "pengurus" : "jamaah"} ${item._pending ? "is-sending" : ""}`;
+
+        let quoteHTML = "";
+        if (item.reply_to_nama || item.reply_to_teks) {
+          quoteHTML = `
+            <div class="quoted-reply">
+              <div class="q-name">${escapeHTML(item.reply_to_nama || "Jamaah")}</div>
+              <div class="q-text">${escapeHTML(item.reply_to_teks || "")}</div>
+            </div>
+          `;
+        }
+
+        let aksiHTML = "";
+        if (!item._pending) {
+          if (milikSaya || (isPengurus && isAdmin)) {
+            aksiHTML += `<button type="button" class="btn-msg-action edit" onclick="mulaiEdit('${escapeHTML(item.id)}')">✏️ Edit</button>`;
+          }
+          if (isAdmin) {
+            aksiHTML += `<button type="button" class="btn-msg-action reply" onclick="mulaiBalas('${escapeHTML(item.id)}')">↩️ Balas</button>`;
+            aksiHTML += `<button type="button" class="btn-msg-action delete" onclick="hapusPesan('${escapeHTML(item.id)}')">🗑️ Hapus</button>`;
+          }
+        }
+
+        const statusTick = item._pending
+          ? `<span class="status-tick" title="Mengirim...">🕒</span>`
+          : `<span class="status-tick sent" title="Terkirim">✓✓</span>`;
+
+        row.innerHTML = `
+          <div class="bubble">
+            <div class="sender-bar">
+              <span class="sender-name ${isHambaAlloh ? "hamba-Alloh" : ""}">${escapeHTML(namaTampil)}</span>
+              ${isPengurus ? `<span class="badge-pengurus">✓ Resmi</span>` : ""}
+            </div>
+            ${quoteHTML}
+            <div class="msg-text">${escapeHTML(item.pesan)}</div>
+            <div class="msg-footer">
+              <div class="msg-actions">${aksiHTML}</div>
+              <div class="msg-meta">
+                ${item.diedit ? `<span class="edited-tag">diedit</span>` : ""}
+                <span>${formatJamMenit(item.waktu)}</span>
+                ${statusTick}
+              </div>
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function gulirKeBawah() {
+      const body = document.getElementById("chatBody");
+      if (body) body.scrollTop = body.scrollHeight;
+    }
+
+    function mulaiBalas(idPesan) {
+      const target = daftarPesan.find(p => String(p.id) === String(idPesan));
+      if (!target) return;
+
+      modeAksi = {
+        tipe: "reply",
+        id: target.id,
+        nama: target.peran === "pengurus" ? "Pengurus Masjid" : (target.nama || "Hamba Alloh"),
+        teks: target.pesan
+      };
+
+      const bar = document.getElementById("activePreview");
+      bar.classList.remove("mode-edit");
+      bar.style.display = "flex";
+      document.getElementById("previewLabel").textContent = "Membalas " + modeAksi.nama;
+      document.getElementById("previewText").textContent = modeAksi.teks;
+      document.getElementById("inputPesan").focus();
+    }
+
+    function mulaiEdit(idPesan) {
+      const target = daftarPesan.find(p => String(p.id) === String(idPesan));
+      if (!target) return;
+
+      modeAksi = { tipe: "edit", id: target.id, teks: target.pesan };
+
+      const bar = document.getElementById("activePreview");
+      bar.classList.add("mode-edit");
+      bar.style.display = "flex";
+      document.getElementById("previewLabel").textContent = "Mengedit pesan Anda";
+      document.getElementById("previewText").textContent = target.pesan;
+
+      const input = document.getElementById("inputPesan");
+      input.value = target.pesan;
+      autoResizeTextarea(input);
+      input.focus();
+    }
+
+    function batalAksi() {
+      modeAksi = null;
+      const bar = document.getElementById("activePreview");
+      bar.style.display = "none";
+      bar.classList.remove("mode-edit");
+
+      const input = document.getElementById("inputPesan");
+      input.value = "";
+      autoResizeTextarea(input);
+    }
+
+    async function muatPesan(tampilkanNotif = false) {
+      if (sedangMemuat || sedangMengirim) return;
+      sedangMemuat = true;
+
+      try {
+        const res = await fetch(SCRIPT_URL + "?action=read&t=" + Date.now());
+        const json = await res.json();
+        if (json && json.status === "ok" && !sedangMengirim) {
+          // Gabungkan dengan pesan pending lokal jika masih ada yang sedang dikirim
+          const pendingLokal = daftarPesan.filter(p => p._pending);
+          const serverData = json.data || [];
+          const serverIds = new Set(serverData.map(item => String(item.id)));
+
+          const sisaPending = pendingLokal.filter(p => !serverIds.has(String(p.id)));
+          daftarPesan = [...serverData, ...sisaPending];
+
+          renderChat();
+          if (tampilkanNotif) tampilkanToast("✅ Obrolan diperbarui");
+        }
+      } catch (err) {
+        console.error("Gagal memuat pesan:", err);
+        if (tampilkanNotif) tampilkanToast("❌ Gagal memuat obrolan");
+      } finally {
+        sedangMemuat = false;
+      }
+    }
+
+    // =========================================================================
+    // PENGIRIMAN INSTAN (OPTIMISTIC UI - LANGSUNG TAMPIL 0 DETIK TUNGGU)
+    // =========================================================================
+    async function kirimPesan() {
+      if (sedangMengirim) return;
+
+      const inputPesan = document.getElementById("inputPesan");
+      const inputNama = document.getElementById("inputNama");
+      const btnKirim = document.getElementById("btnKirim");
+      const teksPesan = inputPesan.value.trim();
+
+      if (!teksPesan) {
+        inputPesan.focus();
+        return;
+      }
+
+      // Kunci pengiriman seketika di milidetik ke-0
+      sedangMengirim = true;
+      btnKirim.disabled = true;
+
+      const namaPengirim = isAdmin ? "Pengurus Masjid" : (inputNama.value.trim() || "Hamba Alloh");
+      if (!isAdmin) {
+        localStorage.setItem("masjid_nama_terakhir", namaPengirim);
+      }
+
+      const aksiSekarang = modeAksi ? { ...modeAksi } : null;
+      let payload;
+
+      if (aksiSekarang && aksiSekarang.tipe === "edit") {
+        payload = {
+          action: "edit",
+          id: aksiSekarang.id,
+          pesan: teksPesan,
+          device_id: DEVICE_ID,
+          admin_pin: isAdmin ? adminPin : ""
+        };
+
+        // 1. Update tampilan lokal seketika (Optimistic Edit)
+        const idx = daftarPesan.findIndex(p => String(p.id) === String(aksiSekarang.id));
+        const teksLama = idx !== -1 ? daftarPesan[idx].pesan : "";
+        const statusEditLama = idx !== -1 ? daftarPesan[idx].diedit : false;
+
+        if (idx !== -1) {
+          daftarPesan[idx].pesan = teksPesan;
+          daftarPesan[idx].diedit = true;
+          daftarPesan[idx]._pending = true;
+        }
+
+        batalAksi();
+        renderChat();
+
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json && json.status === "ok") {
+            if (idx !== -1) daftarPesan[idx]._pending = false;
+            renderChat();
+            tampilkanToast("✅ Pesan berhasil diedit");
+          } else {
+            // Kembalikan teks lama jika ditolak server
+            if (idx !== -1) {
+              daftarPesan[idx].pesan = teksLama;
+              daftarPesan[idx].diedit = statusEditLama;
+              daftarPesan[idx]._pending = false;
+            }
+            renderChat();
+            tampilkanToast("❌ " + (json?.message || "Gagal mengedit pesan"));
+          }
+        } catch (err) {
+          if (idx !== -1) {
+            daftarPesan[idx].pesan = teksLama;
+            daftarPesan[idx].diedit = statusEditLama;
+            daftarPesan[idx]._pending = false;
+          }
+          renderChat();
+          tampilkanToast("❌ Koneksi bermasalah, coba lagi");
+        } finally {
+          sedangMengirim = false;
+          btnKirim.disabled = false;
+        }
+        return;
+      }
+
+      // Mode Kirim Pesan Baru (Create / Reply)
+      const msgId = "msg_" + Date.now() + "_" + Math.random().toString(36).substring(2, 7);
+      const waktuSekarang = new Date().toISOString();
+
+      payload = {
+        action: "create",
+        id: msgId,
+        waktu: waktuSekarang,
+        nama: namaPengirim,
+        peran: isAdmin ? "pengurus" : "jamaah",
+        pesan: teksPesan,
+        device_id: DEVICE_ID,
+        admin_pin: isAdmin ? adminPin : "",
+        reply_to_nama: aksiSekarang && aksiSekarang.tipe === "reply" ? aksiSekarang.nama : "",
+        reply_to_teks: aksiSekarang && aksiSekarang.tipe === "reply" ? aksiSekarang.teks : ""
+      };
+
+      // 1. Langsung tampilkan gelembung pesan di layar seketika (0 detik tunggu)
+      const pesanOptimistik = {
+        ...payload,
+        diedit: false,
+        _pending: true
+      };
+      daftarPesan.push(pesanOptimistik);
+
+      // Langsung bersihkan kotak ketik & gulir ke bawah
+      batalAksi();
+      renderChat();
+      gulirKeBawah();
+
+      // 2. Kirim ke Google Apps Script di latar belakang tanpa memblokir layar
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json && json.status === "ok") {
+          const targetIdx = daftarPesan.findIndex(p => p.id === msgId);
+          if (targetIdx !== -1) {
+            daftarPesan[targetIdx]._pending = false;
+          }
+          renderChat();
+        } else {
+          // Hapus gelembung sementara jika server menolak
+          daftarPesan = daftarPesan.filter(p => p.id !== msgId);
+          renderChat();
+          tampilkanToast("❌ " + (json?.message || "Gagal mengirim pesan"));
+        }
+      } catch (err) {
+        console.error("Error kirim:", err);
+        daftarPesan = daftarPesan.filter(p => p.id !== msgId);
+        renderChat();
+        tampilkanToast("❌ Gagal terhubung ke server, pesan dibatalkan");
+      } finally {
+        sedangMengirim = false;
+        btnKirim.disabled = false;
+      }
+    }
+
+    async function hapusPesan(idPesan) {
+      if (!isAdmin) return;
+      if (!confirm("Hapus pesan ini secara permanen dari forum?")) return;
+
+      // Hapus seketika di tampilan (Optimistic Delete)
+      const cadanganPesan = [...daftarPesan];
+      daftarPesan = daftarPesan.filter(p => String(p.id) !== String(idPesan));
+      renderChat();
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "delete",
+            id: idPesan,
+            admin_pin: adminPin
+          })
+        });
+        const json = await res.json();
+        if (json && json.status === "ok") {
+          tampilkanToast("🗑️ Pesan dihapus");
+        } else {
+          daftarPesan = cadanganPesan;
+          renderChat();
+          tampilkanToast("❌ " + (json?.message || "PIN Pengurus tidak valid"));
+        }
+      } catch (err) {
+        daftarPesan = cadanganPesan;
+        renderChat();
+        tampilkanToast("❌ Gagal menghapus pesan");
+      }
+    }
+
+    function bukaModalAdmin() {
+      if (isAdmin) {
+        if (confirm("Keluar dari Mode Pengurus Masjid?")) {
+          isAdmin = false;
+          adminPin = "";
+          sessionStorage.removeItem("masjid_admin_pin");
+          perbaruiTampilanAdmin();
+          renderChat();
+          tampilkanToast("Mode Pengurus dinonaktifkan");
+        }
+        return;
+      }
+      document.getElementById("modalAdmin").style.display = "flex";
+      const inputPin = document.getElementById("inputPinAdmin");
+      inputPin.value = "";
+      setTimeout(() => inputPin.focus(), 100);
+    }
+
+    function tutupModalAdmin() {
+      document.getElementById("modalAdmin").style.display = "none";
+    }
+
+    async function verifikasiAdmin() {
+      const pin = document.getElementById("inputPinAdmin").value.trim();
+      if (!pin) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "verify_admin", admin_pin: pin })
+        });
+        const json = await res.json();
+        if (json && json.status === "ok") {
+          adminPin = pin;
+          isAdmin = true;
+          sessionStorage.setItem("masjid_admin_pin", pin);
+          tutupModalAdmin();
+          perbaruiTampilanAdmin();
+          renderChat();
+          tampilkanToast("🔐 Mode Pengurus Masjid Aktif");
+        } else {
+          tampilkanToast("❌ PIN Pengurus salah");
+        }
+      } catch (e) {
+        tampilkanToast("❌ Gagal memverifikasi PIN");
+      }
+    }
+
+    function perbaruiTampilanAdmin() {
+      const btnLock = document.getElementById("btnAdminLock");
+      const inputNama = document.getElementById("inputNama");
+      const btnHamba = document.getElementById("btnHambaAlloh");
+      const subtitle = document.getElementById("headerSubtitle");
+      const inputPesan = document.getElementById("inputPesan");
+
+      if (isAdmin) {
+        btnLock.classList.add("admin-active");
+        btnLock.title = "Mode Pengurus Aktif (Klik untuk keluar)";
+        inputNama.value = "Pengurus Masjid";
+        inputNama.readOnly = true;
+        inputNama.classList.add("admin-locked");
+        btnHamba.style.display = "none";
+        subtitle.textContent = "🔐 Mode Pengurus Aktif — Balas & Moderasi Pesan";
+        inputPesan.placeholder = "Tulis tanggapan resmi sebagai Pengurus Masjid...";
+      } else {
+        btnLock.classList.remove("admin-active");
+        btnLock.title = "Masuk sebagai Pengurus Masjid";
+        inputNama.readOnly = false;
+        inputNama.classList.remove("admin-locked");
+        inputNama.value = localStorage.getItem("masjid_nama_terakhir") || "";
+        btnHamba.style.display = "inline-block";
+        subtitle.textContent = "Ruang Aspirasi & Tanya Jawab Transparansi";
+        inputPesan.placeholder = "Ketik saran atau pertanyaan...";
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      perbaruiTampilanAdmin();
+      await muatPesan(false);
+      gulirKeBawah();
+
+      setInterval(() => {
+        if (!modeAksi && !sedangMengirim) muatPesan(false);
+      }, 25000);
+    });
+
+    if (window.visualViewport) {
+      const sesuaikanLayar = () => {
+        const app = document.getElementById("chatApp");
+        if (app) {
+          app.style.height = window.visualViewport.height + "px";
+          gulirKeBawah();
+        }
+      };
+      window.visualViewport.addEventListener("resize", sesuaikanLayar);
+    }
+  </script>
+</body>
+</html>
