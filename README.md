@@ -30,18 +30,39 @@ Portal ini menyajikan empat pilar pencatatan keuangan masjid secara terpisah aga
 ---
 
 ## ✨ Fitur Utama Portal Digital
+* **📟 Jam Digital & Running Text Jadwal Sholat LED:** Tampilan papan elektronik khas masjid di bagian atas layar yang menampilkan penunjuk waktu *real-time* (WIB), penanggalan kalender, serta teks berjalan (*running text*) informasi jadwal waktu sholat berikutnya secara dinamis dan mudah dibaca.
 * **📊 Ringkasan Saldo Otomatis:** Menampilkan Saldo Awal, Total Pemasukan, Total Pengeluaran, dan Saldo Akhir secara akurat.
 * **🗂️ Arsip Lembar Terstruktur:** Memudahkan penelusuran riwayat laporan per lembar atau periode pencatatan.
 * **🔍 Pencarian Cepat:** Filter transaksi secara instan berdasarkan kata kunci uraian maupun tanggal.
-* **📥 Berbagi WA & Cetak PDF:** Mendukung pengunduhan data ke format Pdf serta tata letak siap cetak (A4).
+* **📥 Berbagi WA & Cetak PDF:** Mendukung pengiriman ringkasan langsung ke WhatsApp (*Bagikan ke WA*) serta tata letak siap cetak (A4) / unduh format PDF (*Cetak / PDF*).
+* **💬 Tombol Saran Mengambang & Forum Terbuka:** Ikon **Saran** mengambang (*floating button*) yang fleksibel dan dapat digeser (*draggable*) ke mana saja agar tidak menutupi angka laporan, menghubungkan jamaah langsung ke **Ruang Aspirasi & Tanya Jawab**.
+
+---
+
+## 💬 Forum Terbuka: Ruang Aspirasi & Tanya Jawab Jamaah
+Untuk mewujudkan transparansi dua arah, portal ini dilengkapi dengan **Forum Terbuka Masjid Jamie Al-Istiqomah** (berkonsep ruang obrolan interaktif) yang berfungsi sebagai:
+* **Media Klarifikasi & Audit Bersama:** Tempat menanyakan rincian pemasukan, pengeluaran, maupun saldo kas agar tidak ada keraguan di tengah warga.
+* **Wadah Usulan & Masukan:** Sarana menyampaikan ide perbaikan fasilitas masjid, program kegiatan keagamaan, maupun koreksi data aset wakaf.
+* **Kanal Komunikasi Langsung:** Jembatan dialog santun antara jamaah/warga dengan jajaran pengurus masjid secara terbuka.
+
+**Apa saja yang bisa dilakukan jamaah di forum ini?**
+* ✅ **Bertanya & Berdiskusi:** Mengirim pertanyaan seputar laporan keuangan atau kegiatan masjid dan menerima balasan langsung dari pengurus.
+* ✅ **Menitip Saran Membangun:** Memberikan masukan terkait kenyamanan, kebersihan, atau pengembangan fasilitas masjid.
+* ✅ **Memilih Identitas Pengirim:** Bebas menulis menggunakan **nama asli** maupun secara anonim sebagai **"Hamba Alloh"** demi menjaga keikhlasan dan kenyamanan berpendapat.
+* ✅ **Memantau Tanya Jawab Terkini:** Membaca riwayat diskusi dan jawaban resmi pengurus secara real-time dengan tombol muat ulang (*refresh*).
 
 ---
 
 ## 📂 Struktur Repositori Sistem
 ```text
 Kas-Masjid/
-├── index.html              # Antarmuka utama portal web (4 menu navigasi)
+├── index.html              # Antarmuka utama portal web (4 menu navigasi & jam LED)
+├── saran.html              # Antarmuka halaman Forum Terbuka (Ruang Aspirasi & Tanya Jawab)
 ├── README.md               # Dokumentasi resmi & daftar aset wakaf
+├── aset-wakaf.png          # Gambar tabel rekapitulasi daftar aset tanah wakaf
+├── banner-masjid.webp      # Banner utama header portal versi desktop
+├── banner-masjid-hp.webp   # Banner responsif header portal versi perangkat seluler (HP)
+├── favicon.png             # Ikon tab browser (favicon) portal masjid
 ├── data-kematian.json      # Data pencatatan keuangan dana kematian
 ├── data-kas/               # Direktori arsip Kas Jum'at (daftar.json & lembar-X.json)
 └── data-wakaf/             # Direktori arsip Keuangan Wakaf (daftar.json & wakaf-X.json)
@@ -50,7 +71,7 @@ Kas-Masjid/
 ---
 
 ## 🤝 Layanan Informasi & Konfirmasi Jamaah
-Apabila terdapat kekeliruan penulisan nama wakif, luas tanah, lokasi, maupun pertanyaan terkait laporan keuangan, jamaah dapat menghubungi **PENGELOLA Masjid Jamie Al-Istiqomah** secara langsung di sekretariat masjid.
+Apabila terdapat kekeliruan penulisan nama wakif, luas tanah, lokasi, maupun pertanyaan terkait laporan keuangan, jamaah dapat menyampaikannya langsung melalui **Forum Terbuka (Tombol Saran)** di dalam portal atau menghubungi **PENGELOLA Masjid Jamie Al-Istiqomah** di sekretariat masjid.
 
 > *"Sesungguhnya yang (pantas) memakmurkan masjid-masjid Allah hanyalah orang yang beriman kepada Allah dan hari Akhir, mendirikan salat, menunaikan zakat, serta tidak takut (kepada siapa pun) selain Allah. Mereka itulah yang diharapkan termasuk golongan orang-orang yang mendapat petunjuk."* **(QS. At-Taubah: 18)**
 
