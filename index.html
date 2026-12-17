@@ -1154,7 +1154,7 @@
       right: 16px;
       bottom: 24px;
       z-index: 990;
-      display: none;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 10px 16px;
@@ -1174,11 +1174,6 @@
                   top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.2s ease,
                   box-shadow 0.2s ease;
-    }
-
-    #btn-saran-float.muncul {
-      display: inline-flex;
-      animation: popSaran 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     #btn-saran-float:hover {
@@ -1563,12 +1558,10 @@
       if (namaTab === 'info') {
         areaKeuangan.style.display = 'none';
         areaReadme.style.display = 'block';
-        if (btnSaran) btnSaran.classList.add('muncul');
         muatReadme();
       } else {
         areaKeuangan.style.display = 'block';
         areaReadme.style.display = 'none';
-        if (btnSaran) btnSaran.classList.remove('muncul');
         inisialisasi();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1849,7 +1842,7 @@
       });
 
       window.addEventListener('resize', () => {
-        if (!btnSaran.classList.contains('muncul') || btnSaran.style.left === '') return;
+        if (btnSaran.style.left === '') return;
         const rect = btnSaran.getBoundingClientRect();
         const marginTepi = window.innerWidth <= 768 ? 14 : 16;
         const maksAtas = window.innerHeight - rect.height - batasAmanBawah();
@@ -1929,7 +1922,7 @@
 
         // Ambil dari API Aladhan (Method 20 = Kementerian Agama Republik Indonesia)
         const tglApi = `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`;
-        const url = `https://api.aladhan.com/v1/timings/15-12-2026?latitude=${LAT_RAJAPOLAH}&longitude=${LON_RAJAPOLAH}&method=20`;
+        const url = `https://api.aladhan.com/v1/timings/${tglApi}?latitude=${LAT_RAJAPOLAH}&longitude=${LON_RAJAPOLAH}&method=20`;
 
         try {
           const res = await fetch(url);
