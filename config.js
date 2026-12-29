@@ -7,6 +7,23 @@ window.LED_CONFIG = {
   // 1. Teks Alamat Lokasi (Tampil pada Fase 1 - Sesi Pertama)
   teksLokasi: "SELAMAT DATANG DI PORTAL KEUANGAN MASJID JAMIE AL-ISTIQOMAH KP. KARANG IYUH RT 03 RW 05 DESA RAJAMANDALA KECAMATAN RAJAPOLAH KABUPATEN TASIKMALAYA",
 
+  // 1B. Teks Peringatan & Ajakan Sholat (Tampil 5 Menit Sebelum s/d 5 Menit Sesudah Adzan)
+  // Gunakan {SHOLAT} untuk nama sholat otomatis (misal: SHOLAT DZUHUR / SHOLAT JUM'AT)
+  // Gunakan {JAM} untuk jam masuk waktu sholat (misal: 11:48)
+  teksPeringatanSholat: {
+    sebelumAdzan: "PERSIAPAN MENUJU WAKTU {SHOLAT} ({JAM} WIB) - MARI BERSIAP MENGAMBIL AIR WUDHU",
+    setelahAdzan: "WAKTU {SHOLAT} TELAH TIBA - MARI SHOLAT BERJAMAAH DI MASJID BAGI LAKI-LAKI DAN DI RUMAH BAGI PEREMPUAN"
+  },
+
+  // 1C. Mode Uji Coba (Preview Tampilan Tulisan Besar Peringatan Sholat)
+  // Ubah aktif ke true untuk menguji tampilan, dan kembalikan ke false untuk pemakaian normal
+  modeUjiCoba: {
+    aktif: false,          // true = paksa tampilkan peringatan | false = jadwal normal
+    tahap: "SETELAH",     // Pilih: "SEBELUM" (5 menit sebelum) atau "SETELAH" (5 menit sesudah)
+    namaSholat: "DZUHUR", // Contoh: "SHUBUH", "DZUHUR", "ASHAR", "MAGHRIB", "ISYA"
+    jamSholat: "11:48"
+  },
+
   // 2. Pengaturan Lokasi & API Jadwal Sholat (Kec. Rajapolah, Kab. Tasikmalaya)
   koordinat: {
     latitude: -7.2185,
@@ -22,6 +39,7 @@ window.LED_CONFIG = {
     kecepatanTeksLokasi: 80,
     kecepatanTeksSholat: 80,
     kecepatanTeksTanggal: 80,
+    kecepatanTeksPeringatan: 115, // Kecepatan running text huruf besar peringatan sholat
 
     // Durasi Fase 2: Jam Besar Full Layar (dalam milidetik -> 10000 = 10 detik)
     durasiJamBesarMs: 10000,
@@ -34,7 +52,6 @@ window.LED_CONFIG = {
   },
 
   // 4. Daftar Urutan Waktu yang Ditampilkan pada Fase 4 (Kanan 2/3 Merah)
-  // Key harus sesuai dengan nama properti jadwal: Imsak, Shubuh, Terbit, Dhuha, Dzuhur, Ashar, Maghrib, Isya
   daftarTampilFase4: [
     { key: "Imsak", label: "IMSAK" },
     { key: "Shubuh", label: "SHUBUH" },
@@ -58,7 +75,7 @@ window.LED_CONFIG = {
     Isya: "19:10"
   },
 
-  // 6. Nama Bulan Masehi & Hijriyah (Tanpa tanda koma saat berjalan di Fase 3)
+  // 6. Nama Bulan Masehi & Hijriyah
   namaBulanMasehi: [
     "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
     "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"

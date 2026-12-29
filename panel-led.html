@@ -5,74 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel LED Jadwal Sholat - Karang Iyuh Rajamandala</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%;
-      height: auto;
-      min-height: 0;
-      background: transparent;
-      overflow: hidden;
+      width: 100%; height: auto; min-height: 0;
+      background: transparent; overflow: hidden;
       font-family: system-ui, -apple-system, sans-serif;
     }
-
     .led-wrapper {
-      width: 100%;
-      max-width: 100%;
-      padding: 4px;
-      margin: 0 auto;
+      width: 100%; max-width: 100%; padding: 4px; margin: 0 auto;
     }
-
     .led-frame {
-      position: relative;
-      width: 100%;
-      display: flex;
-      align-items: stretch;
+      position: relative; width: 100%; display: flex; align-items: stretch;
       background: linear-gradient(180deg, #2b3038 0%, #16191e 50%, #0b0d10 100%);
-      border-radius: 9px;
-      padding: 4px;
-      border: 1.5px solid #3c424d;
+      border-radius: 9px; padding: 4px; border: 1.5px solid #3c424d;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.18);
     }
-
     .led-ear {
-      width: 12px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
+      width: 12px; flex-shrink: 0; display: flex; flex-direction: column;
+      justify-content: space-between; align-items: center; padding: 6px 0;
     }
-
     .led-screw {
-      width: 5.5px;
-      height: 5.5px;
-      border-radius: 50%;
+      width: 5.5px; height: 5.5px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #d1d5db 0%, #6b7280 65%, #374151 100%);
       box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 0.5px 0 rgba(255, 255, 255, 0.25);
     }
-
     .led-screen-box {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-      aspect-ratio: 6 / 1;
-      background-color: #08090a;
-      border-radius: 4px;
-      border: 1.5px solid #000000;
+      position: relative; flex: 1; min-width: 0; aspect-ratio: 6 / 1;
+      background-color: #08090a; border-radius: 4px; border: 1.5px solid #000000;
       overflow: hidden;
     }
-
-    #ledCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+    #ledCanvas { display: block; width: 100%; height: 100%; }
   </style>
 </head>
 <body>
@@ -83,12 +45,10 @@
         <span class="led-screw"></span>
         <span class="led-screw"></span>
       </div>
-
       <!-- Layar Utama LED Dot-Matrix P10 (Lebar 96 x Tinggi 16 Piksel Asli) -->
       <div class="led-screen-box">
         <canvas id="ledCanvas"></canvas>
       </div>
-
       <!-- Kuping Baut Kanan -->
       <div class="led-ear" aria-hidden="true">
         <span class="led-screw"></span>
@@ -114,6 +74,7 @@
           kecepatanTeksLokasi: 85,
           kecepatanTeksSholat: 85,
           kecepatanTeksTanggal: 80,
+          kecepatanTeksPeringatan: 115, // Kecepatan running text huruf besar (Fase 5)
           durasiJamBesarMs: 10000,
           durasiPerWaktuSholatMs: 2500,
           durasiAnimasiTransisiMs: 550
@@ -148,11 +109,11 @@
           "RAMADHAN", "SYAWAL", "DZULQAIDAH", "DZULHIJJAH"
         ]
       };
+
       const COLS = 96;
       const ROWS = 16;
       const canvas = document.getElementById("ledCanvas");
       const ctx = canvas.getContext("2d");
-
       const grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
 
       function clearGrid() {
@@ -161,13 +122,6 @@
         }
       }
 
-      function setPixel(x, y, val = 1) {
-        const ix = Math.round(x);
-        const iy = Math.round(y);
-        if (ix >= 0 && ix < COLS && iy >= 0 && iy < ROWS) {
-          grid[iy][ix] = val ? 1 : 0;
-        }
-      }
       const FONT_STD = {
         "A": [".###.", "##.##", "##.##", "#####", "##.##", "##.##", "##.##"],
         "B": ["####.", "##.##", "##.##", "####.", "##.##", "##.##", "####."],
@@ -211,122 +165,77 @@
         "-": ["...", "...", "...", "###", "...", "...", "..."],
         "/": ["...##", "..##.", "..##.", ".##..", ".##..", "##...", "##..."],
         "'": ["#", "#", ".", ".", ".", ".", "."],
+        "!": ["##", "##", "##", "##", "##", "..", "##"],
         "(": [".#", "#.", "#.", "#.", "#.", "#.", ".#"],
         ")": ["#.", ".#", ".#", ".#", ".#", ".#", "#."],
         " ": ["..", "..", "..", "..", "..", "..", ".."]
       };
       const FONT_BIG = {
-        "0": [
-          "..######..", ".########.", "###....###", "###....###",
-          "###....###", "###....###", "###....###", "###....###",
-          "###....###", "###....###", "###....###", "###....###",
-          ".########.", "..######.."
-        ],
-        "1": [
-          "....###...", "...####...", "..#####...", ".######...",
-          "....###...", "....###...", "....###...", "....###...",
-          "....###...", "....###...", "....###...", "....###...",
-          "##########", "##########"
-        ],
-        "2": [
-          "..######..", ".########.", "###....###", ".......###",
-          ".......###", "......###.", ".....###..", "....###...",
-          "...###....", "..###.....", ".###......", "###.......",
-          "##########", "##########"
-        ],
-        "3": [
-          "..######..", ".########.", "###....###", ".......###",
-          ".......###", "....#####.", "....#####.", ".......###",
-          ".......###", ".......###", ".......###", "###....###",
-          ".########.", "..######.."
-        ],
-        "4": [
-          "###....###", "###....###", "###....###", "###....###",
-          "###....###", "###....###", "##########", "##########",
-          ".......###", ".......###", ".......###", ".......###",
-          ".......###", ".......###"
-        ],
-        "5": [
-          "##########", "##########", "###.......", "###.......",
-          "###.......", "#########.", "##########", ".......###",
-          ".......###", ".......###", ".......###", "###....###",
-          ".########.", "..######.."
-        ],
-        "6": [
-          "..######..", ".########.", "###....###", "###.......",
-          "###.......", "#########.", "##########", "###....###",
-          "###....###", "###....###", "###....###", "###....###",
-          ".########.", "..######.."
-        ],
-        "7": [
-          "##########", "##########", ".......###", "......###.",
-          ".....###..", "....###...", "...###....", "..###.....",
-          "..###.....", "..###.....", "..###.....", "..###.....",
-          "..###.....", "..###....."
-        ],
-        "8": [
-          "..######..", ".########.", "###....###", "###....###",
-          "###....###", ".########.", ".########.", "###....###",
-          "###....###", "###....###", "###....###", "###....###",
-          ".########.", "..######.."
-        ],
-        "9": [
-          "..######..", ".########.", "###....###", "###....###",
-          "###....###", "##########", ".#########", ".......###",
-          ".......###", ".......###", ".......###", "###....###",
-          ".########.", "..######.."
-        ],
-        ":": [
-          "..", "..", "..", "##", "##", "..", "..",
-          "..", "..", "##", "##", "..", "..", ".."
-        ]
+        "0": ["..######..", ".########.", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", ".########.", "..######.."],
+        "1": ["....###...", "...####...", "..#####...", ".######...", "....###...", "....###...", "....###...", "....###...", "....###...", "....###...", "....###...", "....###...", "##########", "##########"],
+        "2": ["..######..", ".########.", "###....###", ".......###", ".......###", "......###.", ".....###..", "....###...", "...###....", "..###.....", ".###......", "###.......", "##########", "##########"],
+        "3": ["..######..", ".########.", "###....###", ".......###", ".......###", "....#####.", "....#####.", ".......###", ".......###", ".......###", ".......###", "###....###", ".########.", "..######.."],
+        "4": ["###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "##########", "##########", ".......###", ".......###", ".......###", ".......###", ".......###", ".......###"],
+        "5": ["##########", "##########", "###.......", "###.......", "###.......", "#########.", "##########", ".......###", ".......###", ".......###", ".......###", "###....###", ".########.", "..######.."],
+        "6": ["..######..", ".########.", "###....###", "###.......", "###.......", "#########.", "##########", "###....###", "###....###", "###....###", "###....###", "###....###", ".########.", "..######.."],
+        "7": ["##########", "##########", ".......###", "......###.", ".....###..", "....###...", "...###....", "..###.....", "..###.....", "..###.....", "..###.....", "..###.....", "..###.....", "..###....."],
+        "8": ["..######..", ".########.", "###....###", "###....###", "###....###", ".########.", ".########.", "###....###", "###....###", "###....###", "###....###", "###....###", ".########.", "..######.."],
+        "9": ["..######..", ".########.", "###....###", "###....###", "###....###", "##########", ".#########", ".......###", ".......###", ".......###", ".......###", "###....###", ".########.", "..######.."],
+        ":": ["..", "..", "..", "##", "##", "..", "..", "..", "..", "##", "##", "..", "..", ".."]
       };
       const FONT_MED = {
-        "0": [
-          ".####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##",
-          "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."
-        ],
-        "1": [
-          "..##..", ".###..", "####..", "..##..", "..##..", "..##..", "..##..",
-          "..##..", "..##..", "..##..", "..##..", "..##..", "######", "######"
-        ],
-        "2": [
-          ".####.", "######", "##..##", "....##", "....##", "...##.", "..##..",
-          ".##...", "##....", "##....", "##....", "##....", "######", "######"
-        ],
-        "3": [
-          ".####.", "######", "##..##", "....##", "....##", ".####.", ".####.",
-          "....##", "....##", "....##", "....##", "##..##", "######", ".####."
-        ],
-        "4": [
-          "##..##", "##..##", "##..##", "##..##", "##..##", "######", "######",
-          "....##", "....##", "....##", "....##", "....##", "....##", "....##"
-        ],
-        "5": [
-          "######", "######", "##....", "##....", "##....", "#####.", "######",
-          "....##", "....##", "....##", "....##", "##..##", "######", ".####."
-        ],
-        "6": [
-          ".####.", "######", "##..##", "##....", "##....", "#####.", "######",
-          "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."
-        ],
-        "7": [
-          "######", "######", "....##", "...##.", "..##..", ".##...", ".##...",
-          ".##...", ".##...", ".##...", ".##...", ".##...", ".##...", ".##..."
-        ],
-        "8": [
-          ".####.", "######", "##..##", "##..##", "##..##", ".####.", ".####.",
-          "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."
-        ],
-        "9": [
-          ".####.", "######", "##..##", "##..##", "##..##", "######", ".#####",
-          "....##", "....##", "....##", "....##", "##..##", "######", ".####."
-        ],
-        ":": [
-          "..", "..", "..", "##", "##", "..", "..",
-          "..", "..", "##", "##", "..", "..", ".."
-        ]
+        "0": [".####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
+        "1": ["..##..", ".###..", "####..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "..##..", "######", "######"],
+        "2": [".####.", "######", "##..##", "....##", "....##", "...##.", "..##..", ".##...", "##....", "##....", "##....", "##....", "######", "######"],
+        "3": [".####.", "######", "##..##", "....##", "....##", ".####.", ".####.", "....##", "....##", "....##", "....##", "##..##", "######", ".####."],
+        "4": ["##..##", "##..##", "##..##", "##..##", "##..##", "######", "######", "....##", "....##", "....##", "....##", "....##", "....##", "....##"],
+        "5": ["######", "######", "##....", "##....", "##....", "#####.", "######", "....##", "....##", "....##", "....##", "##..##", "######", ".####."],
+        "6": [".####.", "######", "##..##", "##....", "##....", "#####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
+        "7": ["######", "######", "....##", "...##.", "..##..", ".##...", ".##...", ".##...", ".##...", ".##...", ".##...", ".##...", ".##...", ".##..."],
+        "8": [".####.", "######", "##..##", "##..##", "##..##", ".####.", ".####.", "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."],
+        "9": [".####.", "######", "##..##", "##..##", "##..##", "######", ".#####", "....##", "....##", "....##", "....##", "##..##", "######", ".####."],
+        ":": ["..", "..", "..", "##", "##", "..", "..", "..", "..", "##", "##", "..", "..", ".."]
       };
+
+      // FONT HURUF BESAR FULL 14 PIKSEL (Untuk Running Text Peringatan & Ajakan Sholat)
+      const FONT_FULL = {
+        ...FONT_BIG,
+        "A": ["..######..", ".########.", "###....###", "###....###", "###....###", "###....###", "##########", "##########", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###"],
+        "B": ["#########.", "##########", "###....###", "###....###", "###....###", "#########.", "#########.", "###....###", "###....###", "###....###", "###....###", "###....###", "##########", "#########."],
+        "C": ["..#######.", ".#########", "###....###", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###....###", ".#########", "..#######."],
+        "D": ["########..", "#########.", "###...####", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###...####", "#########.", "########.."],
+        "E": ["##########", "##########", "###.......", "###.......", "###.......", "########..", "########..", "###.......", "###.......", "###.......", "###.......", "###.......", "##########", "##########"],
+        "F": ["##########", "##########", "###.......", "###.......", "###.......", "########..", "########..", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###......."],
+        "G": ["..#######.", ".#########", "###....###", "###.......", "###.......", "###.......", "###..#####", "###..#####", "###....###", "###....###", "###....###", "###....###", ".#########", "..#######."],
+        "H": ["###....###", "###....###", "###....###", "###....###", "###....###", "##########", "##########", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###"],
+        "I": ["########", "########", "...##...", "...##...", "...##...", "...##...", "...##...", "...##...", "...##...", "...##...", "...##...", "...##...", "########", "########"],
+        "J": ["....######", "....######", ".......###", ".......###", ".......###", ".......###", ".......###", ".......###", ".......###", ".......###", "###....###", "###....###", ".########.", "..######.."],
+        "K": ["###....###", "###...###.", "###..###..", "###.###...", "######....", "#####.....", "#####.....", "######....", "###.###...", "###..###..", "###...###.", "###....###", "###....###", "###....###"],
+        "L": ["###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "###.......", "##########", "##########"],
+        "M": ["###......###", "####....####", "#####..#####", "############", "###.####.###", "###..##..###", "###......###", "###......###", "###......###", "###......###", "###......###", "###......###", "###......###", "###......###"],
+        "N": ["###....###", "####...###", "#####..###", "######.###", "###.######", "###..#####", "###...####", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###"],
+        "O": ["..######..", ".########.", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", ".########.", "..######.."],
+        "P": ["#########.", "##########", "###....###", "###....###", "###....###", "###....###", "##########", "#########.", "###.......", "###.......", "###.......", "###.......", "###.......", "###......."],
+        "Q": ["..######..", ".########.", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###.##.###", "###..#####", "###...####", ".########.", "..#####.##"],
+        "R": ["#########.", "##########", "###....###", "###....###", "###....###", "###....###", "##########", "#########.", "###..###..", "###...###.", "###....###", "###....###", "###....###", "###....###"],
+        "S": ["..#######.", ".#########", "###....###", "###.......", "####......", ".########.", "..########", "......####", ".......###", ".......###", ".......###", "###....###", ".#########", "..#######."],
+        "T": ["##########", "##########", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##...."],
+        "U": ["###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", ".########.", "..######.."],
+        "V": ["###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", "###....###", ".###..###.", ".###..###.", "..######..", "...####...", "....##...."],
+        "W": ["###......###", "###......###", "###......###", "###......###", "###......###", "###......###", "###......###", "###..##..###", "###.####.###", "############", "#####..#####", "####....####", "###......###", "###......###"],
+        "X": ["###....###", "###....###", ".###..###.", "..######..", "...####...", "....##....", "....##....", "...####...", "..######..", ".###..###.", "###....###", "###....###", "###....###", "###....###"],
+        "Y": ["###....###", "###....###", "###....###", ".###..###.", "..######..", "...####...", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##....", "....##...."],
+        "Z": ["##########", "##########", ".......###", "......###.", ".....###..", "....###...", "...###....", "..###.....", ".###......", "###.......", "###.......", "###.......", "##########", "##########"],
+        "-": ["......", "......", "......", "......", "......", "......", "######", "######", "......", "......", "......", "......", "......", "......"],
+        ",": ["...", "...", "...", "...", "...", "...", "...", "...", "...", "...", "###", "###", ".##", "##."],
+        ".": ["...", "...", "...", "...", "...", "...", "...", "...", "...", "...", "...", "###", "###", "###"],
+        "!": ["###", "###", "###", "###", "###", "###", "###", "###", "###", "...", "...", "###", "###", "###"],
+        "'": ["##", "##", "##", "##", "..", "..", "..", "..", "..", "..", "..", "..", "..", ".."],
+        "(": ["..##", ".###", "###.", "###.", "###.", "###.", "###.", "###.", "###.", "###.", "###.", "###.", ".###", "..##"],
+        ")": ["##..", "###.", ".###", ".###", ".###", ".###", ".###", ".###", ".###", ".###", ".###", ".###", "###.", "##.."],
+        " ": [".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", ".....", "....."]
+      };
+
       function ukurLebarTeks(teks, fontMap, spasi = 1) {
         const str = String(teks).toUpperCase();
         let total = 0;
@@ -423,16 +332,12 @@
           }
         }
       }
+
       let jadwalHarian = Object.assign({}, CFG.jadwalCadangan);
       let infoHijriyah = { hari: "--", bulanNama: "MUHARRAM", tahun: "----" };
 
-      function pad2(n) {
-        return String(n).padStart(2, "0");
-      }
-
-      function tunggu(ms) {
-        return new Promise((resolve) => setTimeout(resolve, ms));
-      }
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function tunggu(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
       function getWaktuLokal() {
         const now = new Date();
@@ -460,7 +365,7 @@
       async function muatJadwalDanHijriyah() {
         const d = getWaktuLokal();
         const keyHariIni = formatKeyTanggal(d);
-        const cacheKey = `led_panel_rajapolah_p10_v5_${keyHariIni}`;
+        const cacheKey = `led_panel_rajapolah_p10_v6_${keyHariIni}`;
 
         try {
           const tersimpan = localStorage.getItem(cacheKey);
@@ -515,10 +420,136 @@
           console.warn("Menggunakan jadwal cadangan offline:", err);
         }
       }
-      const NAMA_HARI_ID = [
-        "AHAD", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"
-      ];
 
+      const NAMA_HARI_ID = ["AHAD", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+      // =========================================================================
+      // CEK STATUS FASE PRIORITAS (5 MENIT SEBELUM S/D 5 MENIT SETELAH SHOLAT)
+      // =========================================================================
+      function cekStatusFaseSholat(now) {
+        const tplSebelum = CFG.teksPeringatanSholat?.sebelumAdzan ||
+          "PERSIAPAN MENUJU WAKTU {SHOLAT} ({JAM} WIB) - MARI BERSIAP MENGAMBIL AIR WUDHU";
+        const tplSetelah = CFG.teksPeringatanSholat?.setelahAdzan ||
+          "WAKTU {SHOLAT} TELAH TIBA - MARI SHOLAT BERJAMAAH DI MASJID BAGI LAKI-LAKI DAN DI RUMAH BAGI PEREMPUAN";
+
+        // Cek Mode Uji Coba (Preview) dari config.js
+        if (CFG.modeUjiCoba && CFG.modeUjiCoba.aktif) {
+          const tahapUji = CFG.modeUjiCoba.tahap === "SETELAH" ? "SETELAH" : "SEBELUM";
+          const namaUji = `SHOLAT ${CFG.modeUjiCoba.namaSholat || "DZUHUR"}`;
+          const jamUji = CFG.modeUjiCoba.jamSholat || "11:48";
+          const template = tahapUji === "SEBELUM" ? tplSebelum : tplSetelah;
+          return {
+            aktif: true,
+            tahap: tahapUji,
+            teks: template.replace("{SHOLAT}", namaUji).replace("{JAM}", jamUji)
+          };
+        }
+
+        const daftarSholatWajib = [
+          { nama: "SHUBUH", waktu: jadwalHarian.Shubuh },
+          { nama: "DZUHUR", waktu: jadwalHarian.Dzuhur },
+          { nama: "ASHAR", waktu: jadwalHarian.Ashar },
+          { nama: "MAGHRIB", waktu: jadwalHarian.Maghrib },
+          { nama: "ISYA", waktu: jadwalHarian.Isya }
+        ];
+
+        const LIMA_MENIT_MS = 5 * 60 * 1000;
+
+        for (let i = 0; i < daftarSholatWajib.length; i++) {
+          const item = daftarSholatWajib[i];
+          if (!item.waktu) continue;
+          const [jamStr, menitStr] = item.waktu.split(":");
+          const waktuSholat = new Date(now);
+          waktuSholat.setHours(Number(jamStr), Number(menitStr), 0, 0);
+
+          const selisihMs = now.getTime() - waktuSholat.getTime();
+          const namaSholat = (now.getDay() === 5 && item.nama === "DZUHUR")
+            ? "SHOLAT JUM'AT"
+            : `SHOLAT ${item.nama}`;
+
+          // 1. Rentang 5 menit SEBELUM masuk waktu sholat
+          if (selisihMs >= -LIMA_MENIT_MS && selisihMs < 0) {
+            return {
+              aktif: true,
+              tahap: "SEBELUM",
+              teks: tplSebelum.replace("{SHOLAT}", namaSholat).replace("{JAM}", item.waktu)
+            };
+          }
+
+          // 2. Rentang 0 sampai 5 menit SETELAH masuk waktu sholat
+          if (selisihMs >= 0 && selisihMs < LIMA_MENIT_MS) {
+            return {
+              aktif: true,
+              tahap: "SETELAH",
+              teks: tplSetelah.replace("{SHOLAT}", namaSholat).replace("{JAM}", item.waktu)
+            };
+          }
+        }
+
+        return { aktif: false };
+      }
+
+      // =========================================================================
+      // FASE KHUSUS: RUNNING TEXT BESAR FULL 14PX (BERULANG SELAMA RENTANG AKTIF)
+      // =========================================================================
+      function jalankanFasePeringatanSholat() {
+        return new Promise((resolve) => {
+          let statusAwal = cekStatusFaseSholat(getWaktuLokal());
+          if (!statusAwal.aktif) {
+            resolve();
+            return;
+          }
+
+          let tahapAktif = statusAwal.tahap;
+          let teksAktif = statusAwal.teks;
+          let lebarTeks = ukurLebarTeks(teksAktif, FONT_FULL, 2);
+          let posX = COLS;
+
+          const kecepatan = CFG.pengaturanWaktu.kecepatanTeksPeringatan || 115;
+          const kolomPerDetik = Math.max(16, kecepatan * 0.25);
+          let waktuLalu = performance.now();
+
+          function frame(waktuKini) {
+            const dt = (waktuKini - waktuLalu) / 1000;
+            waktuLalu = waktuKini;
+
+            const now = getWaktuLokal();
+            const statusKini = cekStatusFaseSholat(now);
+
+            // Jika 5 menit kedua sudah berakhir, keluar & kembali ke siklus normal
+            if (!statusKini.aktif) {
+              clearGrid();
+              renderLED();
+              resolve();
+              return;
+            }
+
+            // Jika transisi langsung dari 5 menit pertama ("SEBELUM") ke 5 menit kedua ("SETELAH")
+            if (statusKini.tahap !== tahapAktif) {
+              tahapAktif = statusKini.tahap;
+              teksAktif = statusKini.teks;
+              lebarTeks = ukurLebarTeks(teksAktif, FONT_FULL, 2);
+              posX = COLS;
+            }
+
+            posX -= kolomPerDetik * dt;
+
+            // Jika teks sudah lewat sepenuhnya ke kiri, ulangi lagi dari kanan selama waktu masih aktif
+            if (posX < -lebarTeks - 8) {
+              posX = COLS;
+            }
+
+            clearGrid();
+            gambarTeks(teksAktif, posX, 1, FONT_FULL, 2, { x: 0, y: 0, w: COLS, h: ROWS }, false);
+            renderLED();
+            requestAnimationFrame(frame);
+          }
+
+          requestAnimationFrame(frame);
+        });
+      }
+      // =========================================================================
+      // FASE NORMAL (1 - 4) DENGAN PENGECEKAN INTERUPSI OTOMATIS
+      // =========================================================================
       function buatTeksHitungMundurSholat(now) {
         const urutan = [
           { nama: "SHUBUH", waktu: jadwalHarian.Shubuh },
@@ -534,11 +565,7 @@
           const target = new Date(now);
           target.setHours(Number(jamStr), Number(menitStr), 0, 0);
           if (target > now) {
-            targetInfo = {
-              nama: urutan[i].nama,
-              jamSholat: urutan[i].waktu,
-              selisihMs: target - now
-            };
+            targetInfo = { nama: urutan[i].nama, jamSholat: urutan[i].waktu, selisihMs: target - now };
             break;
           }
         }
@@ -548,24 +575,22 @@
           const targetBesok = new Date(now);
           targetBesok.setDate(targetBesok.getDate() + 1);
           targetBesok.setHours(Number(subuhJam), Number(subuhMenit), 0, 0);
-          targetInfo = {
-            nama: "SHUBUH",
-            jamSholat: jadwalHarian.Shubuh,
-            selisihMs: targetBesok - now
-          };
+          targetInfo = { nama: "SHUBUH", jamSholat: jadwalHarian.Shubuh, selisihMs: targetBesok - now };
+        }
+
+        const namaTampil = (now.getDay() === 5 && targetInfo.nama === "DZUHUR") ? "SHOLAT JUM'AT" : `SHOLAT ${targetInfo.nama}`;
+        const totalDetik = Math.max(0, Math.ceil(targetInfo.selisihMs / 1000));
+
+        if (totalDetik < 3600) {
+          const sisaMenit = Math.floor(totalDetik / 60);
+          const sisaDetik = totalDetik % 60;
+          return `${pad2(sisaMenit)} MENIT - ${pad2(sisaDetik)} DETIK MENUJU WAKTU ${namaTampil} (${targetInfo.jamSholat} WIB)`;
         }
 
         const totalMenit = Math.ceil(targetInfo.selisihMs / 60000);
         const sisaJam = Math.floor(totalMenit / 60);
         const sisaMenit = totalMenit % 60;
-        const namaTampil = (now.getDay() === 5 && targetInfo.nama === "DZUHUR")
-          ? "SHOLAT JUM'AT"
-          : `SHOLAT ${targetInfo.nama}`;
-
-        if (totalMenit <= 1) {
-          return `SEBENTAR LAGI MASUK WAKTU ${namaTampil} (${targetInfo.jamSholat} WIB)`;
-        }
-        return `${sisaJam} JAM - ${sisaMenit} MENIT MENUJU WAKTU ${namaTampil} (${targetInfo.jamSholat} WIB)`;
+        return `${pad2(sisaJam)} JAM - ${pad2(sisaMenit)} MENIT MENUJU WAKTU ${namaTampil} (${targetInfo.jamSholat} WIB)`;
       }
 
       function buatTeksTanggalMasehiHijriyah(now) {
@@ -577,6 +602,7 @@
         const teksHijriyah = `${infoHijriyah.hari} ${infoHijriyah.bulanNama} ${infoHijriyah.tahun} H`;
         return `${namaHari}, ${teksMasehi} / ${teksHijriyah}`;
       }
+
       function gambarJamTanggalBawah(now, offsetY = 0) {
         const clipBawah = { x: 0, y: 8, w: 96, h: 8 };
         const j = pad2(now.getHours());
@@ -600,6 +626,10 @@
         return new Promise((resolve) => {
           const mulai = performance.now();
           function step(sekarang) {
+            if (cekStatusFaseSholat(getWaktuLokal()).aktif) {
+              resolve();
+              return;
+            }
             const t = Math.min(1, (sekarang - mulai) / durasiMs);
             const ease = 1 - Math.pow(1 - t, 3);
             fungsiGambarFrame(ease);
@@ -614,26 +644,35 @@
         });
       }
 
-      function jalankanRunningTextP10(teks, barisY, kecepatanPxPerDetik, fungsiLatarTambahan) {
+      function jalankanRunningTextP10(teksAtauFungsi, barisY, kecepatanPxPerDetik, fungsiLatarTambahan) {
         return new Promise((resolve) => {
-          const lebarTeks = ukurLebarTeks(teks, FONT_STD, 1);
+          const teksAwal = typeof teksAtauFungsi === "function" ? teksAtauFungsi(getWaktuLokal()) : teksAtauFungsi;
+          const lebarTeks = ukurLebarTeks(teksAwal, FONT_STD, 1);
           const kolomPerDetik = Math.max(12, kecepatanPxPerDetik * 0.23);
           let posX = COLS;
           const batasAkhir = -lebarTeks - 4;
           let waktuLalu = performance.now();
 
           function frame(waktuKini) {
+            const now = getWaktuLokal();
+            // Interupsi langsung jika sudah masuk 5 menit sebelum sholat
+            if (cekStatusFaseSholat(now).aktif) {
+              resolve();
+              return;
+            }
+
             const dt = (waktuKini - waktuLalu) / 1000;
             waktuLalu = waktuKini;
             posX -= kolomPerDetik * dt;
 
+            const teksAktif = typeof teksAtauFungsi === "function" ? teksAtauFungsi(now) : teksAtauFungsi;
             clearGrid();
             if (fungsiLatarTambahan) {
-              fungsiLatarTambahan(getWaktuLokal());
+              fungsiLatarTambahan(now);
             }
 
             if (posX > batasAkhir) {
-              gambarTeks(teks, posX, barisY, FONT_STD, 1, { x: 0, y: barisY, w: 96, h: 7 }, false);
+              gambarTeks(teksAktif, posX, barisY, FONT_STD, 1, { x: 0, y: barisY, w: 96, h: 7 }, false);
               renderLED();
               requestAnimationFrame(frame);
             } else {
@@ -644,7 +683,9 @@
           requestAnimationFrame(frame);
         });
       }
+
       async function jalankanFase1() {
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
 
         await jalankanRunningTextP10(
@@ -653,6 +694,7 @@
           CFG.pengaturanWaktu.kecepatanTeksLokasi,
           (now) => gambarJamTanggalBawah(now, 0)
         );
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
 
         await animasiVertikal(durAnim, (ease) => {
           clearGrid();
@@ -663,14 +705,15 @@
           clearGrid();
           gambarJamTanggalBawah(getWaktuLokal(), Math.round((1 - ease) * 8));
         });
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
 
-        const teksSholat = buatTeksHitungMundurSholat(getWaktuLokal());
         await jalankanRunningTextP10(
-          teksSholat,
+          (now) => buatTeksHitungMundurSholat(now),
           0,
           CFG.pengaturanWaktu.kecepatanTeksSholat,
           (now) => gambarJamTanggalBawah(now, 0)
         );
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
 
         await animasiVertikal(durAnim, (ease) => {
           clearGrid();
@@ -689,6 +732,7 @@
       }
 
       async function jalankanFase2() {
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
 
         await animasiVertikal(durAnim, (ease) => {
@@ -699,8 +743,13 @@
         const mulai = performance.now();
         await new Promise((resolve) => {
           function tick(sekarang) {
+            const now = getWaktuLokal();
+            if (cekStatusFaseSholat(now).aktif) {
+              resolve();
+              return;
+            }
             clearGrid();
-            gambarJamBesarFull(getWaktuLokal(), 0);
+            gambarJamBesarFull(now, 0);
             renderLED();
             if (sekarang - mulai < CFG.pengaturanWaktu.durasiJamBesarMs) {
               requestAnimationFrame(tick);
@@ -711,6 +760,7 @@
           requestAnimationFrame(tick);
         });
 
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         await animasiVertikal(durAnim, (ease) => {
           clearGrid();
           gambarJamBesarFull(getWaktuLokal(), Math.round(ease * 16));
@@ -728,6 +778,7 @@
       }
 
       async function jalankanFase3() {
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
 
         await animasiVertikal(durAnim, (ease) => {
@@ -743,11 +794,13 @@
           (now) => gambarJamDetikAtas(now, 0)
         );
 
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         await animasiVertikal(durAnim, (ease) => {
           clearGrid();
           gambarJamDetikAtas(getWaktuLokal(), Math.round(-ease * 7));
         });
       }
+
       function gambarJamKolomHijau(now, offsetY = 0) {
         const j = pad2(now.getHours());
         const m = pad2(now.getMinutes());
@@ -773,8 +826,12 @@
         const mulai = performance.now();
         return new Promise((resolve) => {
           function tick(sekarang) {
-            clearGrid();
             const now = getWaktuLokal();
+            if (cekStatusFaseSholat(now).aktif) {
+              resolve();
+              return;
+            }
+            clearGrid();
             gambarJamKolomHijau(now, 0);
             gambarSlotSholatKanan(label, jamWaktu, 0);
             renderLED();
@@ -789,12 +846,12 @@
       }
 
       async function jalankanFase4() {
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         const daftar = CFG.daftarTampilFase4;
         if (!daftar || daftar.length === 0) return;
 
         const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
         const durSlot = CFG.pengaturanWaktu.durasiPerWaktuSholatMs;
-
         const labelAwal = daftar[0].label;
         const jamAwal = jadwalHarian[daftar[0].key] || "00:00";
 
@@ -806,8 +863,10 @@
         });
 
         await tahanFase4DenganJamLive(durSlot, labelAwal, jamAwal);
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
 
         for (let i = 1; i < daftar.length; i++) {
+          if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
           const labelLama = daftar[i - 1].label;
           const jamLama = jadwalHarian[daftar[i - 1].key] || "00:00";
           const labelBaru = daftar[i].label;
@@ -818,16 +877,15 @@
             gambarJamKolomHijau(getWaktuLokal(), 0);
             gambarSlotSholatKanan(labelLama, jamLama, Math.round(-ease * 16));
           });
-
           await animasiVertikal(Math.round(durAnim * 0.7), (ease) => {
             clearGrid();
             gambarJamKolomHijau(getWaktuLokal(), 0);
             gambarSlotSholatKanan(labelBaru, jamBaru, Math.round((1 - ease) * 16));
           });
-
           await tahanFase4DenganJamLive(durSlot, labelBaru, jamBaru);
         }
 
+        if (cekStatusFaseSholat(getWaktuLokal()).aktif) return;
         const labelAkhir = daftar[daftar.length - 1].label;
         const jamAkhir = jadwalHarian[daftar[daftar.length - 1].key] || "00:00";
         await animasiVertikal(durAnim, (ease) => {
@@ -849,9 +907,21 @@
 
       async function mulaiSiklusUtama() {
         while (true) {
+          // Jika sedang memasuki rentang 5 menit sebelum s/d 5 menit sesudah sholat
+          if (cekStatusFaseSholat(getWaktuLokal()).aktif) {
+            await jalankanFasePeringatanSholat();
+            continue;
+          }
+
           await jalankanFase1();
+          if (cekStatusFaseSholat(getWaktuLokal()).aktif) continue;
+
           await jalankanFase2();
+          if (cekStatusFaseSholat(getWaktuLokal()).aktif) continue;
+
           await jalankanFase3();
+          if (cekStatusFaseSholat(getWaktuLokal()).aktif) continue;
+
           await jalankanFase4();
         }
       }
