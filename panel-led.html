@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel LED Jadwal Sholat - Karang Iyuh Rajamandala</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      background: transparent;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .led-wrapper {
+      width: 100%;
+      max-width: 100%;
+      padding: 4px;
+      margin: 0 auto;
+    }
+
+    .led-frame {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      background: linear-gradient(180deg, #2b3038 0%, #16191e 50%, #0b0d10 100%);
+      border-radius: 9px;
+      padding: 4px;
+      border: 1.5px solid #3c424d;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    }
+
+    .led-ear {
+      width: 12px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .led-screw {
+      width: 5.5px;
+      height: 5.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d1d5db 0%, #6b7280 65%, #374151 100%);
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 0.5px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .led-screen-box {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      aspect-ratio: 6 / 1;
+      background-color: #08090a;
+      border-radius: 4px;
+      border: 1.5px solid #000000;
+      overflow: hidden;
+    }
+
+    #ledCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <section class="led-wrapper" aria-label="Panel LED Jadwal Sholat Rajapolah Tasikmalaya">
+    <div class="led-frame">
+      <!-- Kuping Baut Kiri -->
+      <div class="led-ear" aria-hidden="true">
+        <span class="led-screw"></span>
+        <span class="led-screw"></span>
+      </div>
+
+      <!-- Layar Utama LED Dot-Matrix P10 (Lebar 96 x Tinggi 16 Piksel Asli) -->
+      <div class="led-screen-box">
+        <canvas id="ledCanvas"></canvas>
+      </div>
+
+      <!-- Kuping Baut Kanan -->
+      <div class="led-ear" aria-hidden="true">
+        <span class="led-screw"></span>
+        <span class="led-screw"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Memuat File Konfigurasi Eksternal -->
+  <script src="config.js"></script>
+  <script>
+    (function jalankanPanelLEDP10() {
+      const CFG = window.LED_CONFIG || {
+        teksLokasi: "KP. KARANG IYUH RT 03 RW 05 DESA RAJAMANDALA KECAMATAN RAJAPOLAH KABUPATEN TASIKMALAYA",
+        koordinat: {
+          latitude: -7.2185,
+          longitude: 108.1912,
+          zonaWaktu: "Asia/Jakarta",
+          metodeAPI: 20,
+          koreksiHijriyah: 0
+        },
+        pengaturanWaktu: {
+          kecepatanTeksLokasi: 85,
+          kecepatanTeksSholat: 85,
+          kecepatanTeksTanggal: 80,
+          durasiJamBesarMs: 10000,
+          durasiPerWaktuSholatMs: 2500,
+          durasiAnimasiTransisiMs: 550
+        },
+        daftarTampilFase4: [
+          { key: "Imsak", label: "IMSAK" },
+          { key: "Shubuh", label: "SHUBUH" },
+          { key: "Terbit", label: "TERBIT" },
+          { key: "Dhuha", label: "DHUHA" },
+          { key: "Dzuhur", label: "DZUHUR" },
+          { key: "Ashar", label: "ASHAR" },
+          { key: "Maghrib", label: "MAGHRIB" },
+          { key: "Isya", label: "ISYA" }
+        ],
+        jadwalCadangan: {
+          Imsak: "04:08",
+          Shubuh: "04:18",
+          Terbit: "05:36",
+          Dhuha: "06:00",
+          Dzuhur: "11:48",
+          Ashar: "15:11",
+          Maghrib: "17:56",
+          Isya: "19:10"
+        },
+        namaBulanMasehi: [
+          "JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI",
+          "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
+        ],
+        namaBulanHijriyah: [
+          "MUHARRAM", "SHAFAR", "RABIUL AWAL", "RABIUL AKHIR",
+          "JUMADIL AWAL", "JUMADIL AKHIR", "RAJAB", "SYABAN",
+          "RAMADHAN", "SYAWAL", "DZULQAIDAH", "DZULHIJJAH"
+        ]
+      };
+      const COLS = 96;
+      const ROWS = 16;
+      const canvas = document.getElementById("ledCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const grid = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+
+      function clearGrid() {
+        for (let r = 0; r < ROWS; r++) {
+          grid[r].fill(0);
+        }
+      }
+
+      function setPixel(x, y, val = 1) {
+        const ix = Math.round(x);
+        const iy = Math.round(y);
+        if (ix >= 0 && ix < COLS && iy >= 0 && iy < ROWS) {
+          grid[iy][ix] = val ? 1 : 0;
+        }
+      }
+      const FONT_STD = {
+        "A": [".###.", "##.##", "##.##", "#####", "##.##", "##.##", "##.##"],
+        "B": ["####.", "##.##", "##.##", "####.", "##.##", "##.##", "####."],
+        "C": [".###.", "##.##", "##...", "##...", "##...", "##.##", ".###."],
+        "D": ["####.", "##.##", "##.##", "##.##", "##.##", "##.##", "####."],
+        "E": ["#####", "##...", "##...", "####.", "##...", "##...", "#####"],
+        "F": ["#####", "##...", "##...", "####.", "##...", "##...", "##..."],
+        "G": [".###.", "##.##", "##...", "##.##", "##.##", "##.##", ".###."],
+        "H": ["##.##", "##.##", "##.##", "#####", "##.##", "##.##", "##.##"],
+        "I": ["####", ".##.", ".##.", ".##.", ".##.", ".##.", "####"],
+        "J": ["..###", "...##", "...##", "...##", "##.##", "##.##", ".###."],
+        "K": ["##.##", "##.##", "####.", "###..", "####.", "##.##", "##.##"],
+        "L": ["##...", "##...", "##...", "##...", "##...", "##...", "#####"],
+        "M": ["##...##", "###.###", "#######", "##.#.##", "##...##", "##...##", "##...##"],
+        "N": ["##..##", "###.##", "######", "##.###", "##..##", "##..##", "##..##"],
+        "O": [".###.", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."],
+        "P": ["####.", "##.##", "##.##", "####.", "##...", "##...", "##..."],
+        "Q": [".###.", "##.##", "##.##", "##.##", "##.##", "####.", ".####"],
+        "R": ["####.", "##.##", "##.##", "####.", "##.##", "##.##", "##.##"],
+        "S": [".###.", "##.##", "##...", ".###.", "...##", "##.##", ".###."],
+        "T": ["######", "..##..", "..##..", "..##..", "..##..", "..##..", "..##.."],
+        "U": ["##.##", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."],
+        "V": ["##.##", "##.##", "##.##", "##.##", "##.##", ".###.", "..#.."],
+        "W": ["##...##", "##...##", "##...##", "##.#.##", "#######", "###.###", "##...##"],
+        "X": ["##.##", "##.##", ".###.", "..#..", ".###.", "##.##", "##.##"],
+        "Y": ["##.##", "##.##", ".###.", "..#..", "..#..", "..#..", "..#.."],
+        "Z": ["#####", "...##", "..##.", ".##..", "##...", "##...", "#####"],
+        "0": [".###.", "##.##", "##.##", "##.##", "##.##", "##.##", ".###."],
+        "1": [".##.", "###.", ".##.", ".##.", ".##.", ".##.", "####"],
+        "2": [".###.", "##.##", "...##", "..##.", ".##..", "##...", "#####"],
+        "3": [".###.", "##.##", "...##", ".###.", "...##", "##.##", ".###."],
+        "4": ["##.##", "##.##", "##.##", "#####", "...##", "...##", "...##"],
+        "5": ["#####", "##...", "####.", "...##", "...##", "##.##", ".###."],
+        "6": [".###.", "##.##", "##...", "####.", "##.##", "##.##", ".###."],
+        "7": ["#####", "....#", "...##", "..##.", ".##..", ".##..", ".##.."],
+        "8": [".###.", "##.##", "##.##", ".###.", "##.##", "##.##", ".###."],
+        "9": [".###.", "##.##", "##.##", ".####", "...##", "##.##", ".###."],
+        ":": [".", "#", "#", ".", "#", "#", "."],
+        ".": ["..", "..", "..", "..", "..", "##", "##"],
+        ",": ["..", "..", "..", "..", "##", "##", "#."],
+        "-": ["...", "...", "...", "###", "...", "...", "..."],
+        "/": ["...##", "..##.", "..##.", ".##..", ".##..", "##...", "##..."],
+        "'": ["#", "#", ".", ".", ".", ".", "."],
+        "(": [".#", "#.", "#.", "#.", "#.", "#.", ".#"],
+        ")": ["#.", ".#", ".#", ".#", ".#", ".#", "#."],
+        " ": ["..", "..", "..", "..", "..", "..", ".."]
+      };
+      const FONT_BIG = {
+        "0": [
+          "..######..", ".########.", "###....###", "###....###",
+          "###....###", "###....###", "###....###", "###....###",
+          "###....###", "###....###", "###....###", "###....###",
+          ".########.", "..######.."
+        ],
+        "1": [
+          "....###...", "...####...", "..#####...", ".######...",
+          "....###...", "....###...", "....###...", "....###...",
+          "....###...", "....###...", "....###...", "....###...",
+          "##########", "##########"
+        ],
+        "2": [
+          "..######..", ".########.", "###....###", ".......###",
+          ".......###", "......###.", ".....###..", "....###...",
+          "...###....", "..###.....", ".###......", "###.......",
+          "##########", "##########"
+        ],
+        "3": [
+          "..######..", ".########.", "###....###", ".......###",
+          ".......###", "....#####.", "....#####.", ".......###",
+          ".......###", ".......###", ".......###", "###....###",
+          ".########.", "..######.."
+        ],
+        "4": [
+          "###....###", "###....###", "###....###", "###....###",
+          "###....###", "###....###", "##########", "##########",
+          ".......###", ".......###", ".......###", ".......###",
+          ".......###", ".......###"
+        ],
+        "5": [
+          "##########", "##########", "###.......", "###.......",
+          "###.......", "#########.", "##########", ".......###",
+          ".......###", ".......###", ".......###", "###....###",
+          ".########.", "..######.."
+        ],
+        "6": [
+          "..######..", ".########.", "###....###", "###.......",
+          "###.......", "#########.", "##########", "###....###",
+          "###....###", "###....###", "###....###", "###....###",
+          ".########.", "..######.."
+        ],
+        "7": [
+          "##########", "##########", ".......###", "......###.",
+          ".....###..", "....###...", "...###....", "..###.....",
+          "..###.....", "..###.....", "..###.....", "..###.....",
+          "..###.....", "..###....."
+        ],
+        "8": [
+          "..######..", ".########.", "###....###", "###....###",
+          "###....###", ".########.", ".########.", "###....###",
+          "###....###", "###....###", "###....###", "###....###",
+          ".########.", "..######.."
+        ],
+        "9": [
+          "..######..", ".########.", "###....###", "###....###",
+          "###....###", "##########", ".#########", ".......###",
+          ".......###", ".......###", ".......###", "###....###",
+          ".########.", "..######.."
+        ],
+        ":": [
+          "..", "..", "..", "##", "##", "..", "..",
+          "..", "..", "##", "##", "..", "..", ".."
+        ]
+      };
+      const FONT_MED = {
+        "0": [
+          ".####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##",
+          "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."
+        ],
+        "1": [
+          "..##..", ".###..", "####..", "..##..", "..##..", "..##..", "..##..",
+          "..##..", "..##..", "..##..", "..##..", "..##..", "######", "######"
+        ],
+        "2": [
+          ".####.", "######", "##..##", "....##", "....##", "...##.", "..##..",
+          ".##...", "##....", "##....", "##....", "##....", "######", "######"
+        ],
+        "3": [
+          ".####.", "######", "##..##", "....##", "....##", ".####.", ".####.",
+          "....##", "....##", "....##", "....##", "##..##", "######", ".####."
+        ],
+        "4": [
+          "##..##", "##..##", "##..##", "##..##", "##..##", "######", "######",
+          "....##", "....##", "....##", "....##", "....##", "....##", "....##"
+        ],
+        "5": [
+          "######", "######", "##....", "##....", "##....", "#####.", "######",
+          "....##", "....##", "....##", "....##", "##..##", "######", ".####."
+        ],
+        "6": [
+          ".####.", "######", "##..##", "##....", "##....", "#####.", "######",
+          "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."
+        ],
+        "7": [
+          "######", "######", "....##", "...##.", "..##..", ".##...", ".##...",
+          ".##...", ".##...", ".##...", ".##...", ".##...", ".##...", ".##..."
+        ],
+        "8": [
+          ".####.", "######", "##..##", "##..##", "##..##", ".####.", ".####.",
+          "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."
+        ],
+        "9": [
+          ".####.", "######", "##..##", "##..##", "##..##", "######", ".#####",
+          "....##", "....##", "....##", "....##", "##..##", "######", ".####."
+        ],
+        ":": [
+          "..", "..", "..", "##", "##", "..", "..",
+          "..", "..", "##", "##", "..", "..", ".."
+        ]
+      };
+      function ukurLebarTeks(teks, fontMap, spasi = 1) {
+        const str = String(teks).toUpperCase();
+        let total = 0;
+        for (let i = 0; i < str.length; i++) {
+          const glyph = fontMap[str[i]] || fontMap[" "];
+          total += glyph[0].length;
+          if (i < str.length - 1) total += spasi;
+        }
+        return total;
+      }
+
+      function gambarTeks(teks, startX, startY, fontMap, spasi = 1, clipRect = null, sembunyikanTitikDua = false) {
+        const str = String(teks).toUpperCase();
+        let cursorX = Math.round(startX);
+        const baseY = Math.round(startY);
+
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i];
+          const glyph = fontMap[ch] || fontMap[" "];
+          const w = glyph[0].length;
+          const h = glyph.length;
+
+          if (!(ch === ":" && sembunyikanTitikDua)) {
+            for (let row = 0; row < h; row++) {
+              const py = baseY + row;
+              if (clipRect && (py < clipRect.y || py >= clipRect.y + clipRect.h)) continue;
+              if (py < 0 || py >= ROWS) continue;
+              const line = glyph[row];
+              for (let col = 0; col < w; col++) {
+                if (line[col] === "#") {
+                  const px = cursorX + col;
+                  if (clipRect && (px < clipRect.x || px >= clipRect.x + clipRect.w)) continue;
+                  if (px >= 0 && px < COLS) {
+                    grid[py][px] = 1;
+                  }
+                }
+              }
+            }
+          }
+          cursorX += w + spasi;
+        }
+      }
+
+      function aturResolusiCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(480, Math.round(rect.width * dpr));
+        const h = Math.round(w / 6);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function renderLED() {
+        aturResolusiCanvas();
+        const w = canvas.width;
+        const h = canvas.height;
+        const pitch = w / COLS;
+        const radiusOn = pitch * 0.37;
+        const radiusOff = pitch * 0.31;
+
+        ctx.fillStyle = "#090a0c";
+        ctx.fillRect(0, 0, w, h);
+
+        for (let r = 0; r < ROWS; r++) {
+          const cy = (r + 0.5) * pitch;
+          for (let c = 0; c < COLS; c++) {
+            const cx = (c + 0.5) * pitch;
+            const nyala = grid[r][c] === 1;
+            const isHijau = c < 32;
+
+            if (!nyala) {
+              ctx.fillStyle = "#1a1d21";
+              ctx.beginPath();
+              ctx.arc(cx, cy, radiusOff, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = isHijau ? "rgba(0, 255, 85, 0.26)" : "rgba(255, 38, 25, 0.28)";
+              ctx.beginPath();
+              ctx.arc(cx, cy, pitch * 0.62, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = isHijau ? "#18ff62" : "#ff2a1a";
+              ctx.beginPath();
+              ctx.arc(cx, cy, radiusOn, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = isHijau ? "#d9ffe6" : "#ffd6cc";
+              ctx.beginPath();
+              ctx.arc(cx, cy, radiusOn * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+      let jadwalHarian = Object.assign({}, CFG.jadwalCadangan);
+      let infoHijriyah = { hari: "--", bulanNama: "MUHARRAM", tahun: "----" };
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function tunggu(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function getWaktuLokal() {
+        const now = new Date();
+        const strWIB = now.toLocaleString("en-US", { timeZone: CFG.koordinat.zonaWaktu });
+        return new Date(strWIB);
+      }
+
+      function formatKeyTanggal(d) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function bersihkanJamAPI(strJam) {
+        if (!strJam) return "00:00";
+        return strJam.split(" ")[0].trim();
+      }
+
+      function hitungJamDhuha(jamTerbit) {
+        const [j, m] = jamTerbit.split(":").map(Number);
+        const totalMenit = j * 60 + m + 24;
+        const jamBaru = Math.floor(totalMenit / 60) % 24;
+        const menitBaru = totalMenit % 60;
+        return `${pad2(jamBaru)}:${pad2(menitBaru)}`;
+      }
+
+      async function muatJadwalDanHijriyah() {
+        const d = getWaktuLokal();
+        const keyHariIni = formatKeyTanggal(d);
+        const cacheKey = `led_panel_rajapolah_p10_v5_${keyHariIni}`;
+
+        try {
+          const tersimpan = localStorage.getItem(cacheKey);
+          if (tersimpan) {
+            const parsed = JSON.parse(tersimpan);
+            if (parsed && parsed.jadwal && parsed.hijriyah) {
+              jadwalHarian = parsed.jadwal;
+              infoHijriyah = parsed.hijriyah;
+              return;
+            }
+          }
+        } catch (e) {}
+
+        const tglApi = `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()}`;
+        const adj = CFG.koordinat.koreksiHijriyah || 0;
+        const url = `https://api.aladhan.com/v1/timings/${tglApi}?latitude=${CFG.koordinat.latitude}&longitude=${CFG.koordinat.longitude}&method=${CFG.koordinat.metodeAPI}&adjustment=${adj}`;
+
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Gagal memuat API jadwal sholat");
+          const json = await res.json();
+          const t = json?.data?.timings;
+          const h = json?.data?.date?.hijri;
+
+          if (t && t.Fajr && t.Dhuhr && t.Asr && t.Maghrib && t.Isha) {
+            const jamTerbit = bersihkanJamAPI(t.Sunrise || CFG.jadwalCadangan.Terbit);
+            jadwalHarian = {
+              Imsak: bersihkanJamAPI(t.Imsak || CFG.jadwalCadangan.Imsak),
+              Shubuh: bersihkanJamAPI(t.Fajr),
+              Terbit: jamTerbit,
+              Dhuha: hitungJamDhuha(jamTerbit),
+              Dzuhur: bersihkanJamAPI(t.Dhuhr),
+              Ashar: bersihkanJamAPI(t.Asr),
+              Maghrib: bersihkanJamAPI(t.Maghrib),
+              Isya: bersihkanJamAPI(t.Isha)
+            };
+          }
+
+          if (h && h.day && h.month && h.year) {
+            const idxBulanH = Math.max(0, Math.min(11, Number(h.month.number) - 1));
+            infoHijriyah = {
+              hari: pad2(Number(h.day)),
+              bulanNama: CFG.namaBulanHijriyah[idxBulanH] || h.month.en.toUpperCase(),
+              tahun: String(h.year)
+            };
+          }
+
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ jadwal: jadwalHarian, hijriyah: infoHijriyah }));
+          } catch (e) {}
+        } catch (err) {
+          console.warn("Menggunakan jadwal cadangan offline:", err);
+        }
+      }
+      const NAMA_HARI_ID = [
+        "AHAD", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"
+      ];
+
+      function buatTeksHitungMundurSholat(now) {
+        const urutan = [
+          { nama: "SHUBUH", waktu: jadwalHarian.Shubuh },
+          { nama: "DZUHUR", waktu: jadwalHarian.Dzuhur },
+          { nama: "ASHAR", waktu: jadwalHarian.Ashar },
+          { nama: "MAGHRIB", waktu: jadwalHarian.Maghrib },
+          { nama: "ISYA", waktu: jadwalHarian.Isya }
+        ];
+
+        let targetInfo = null;
+        for (let i = 0; i < urutan.length; i++) {
+          const [jamStr, menitStr] = urutan[i].waktu.split(":");
+          const target = new Date(now);
+          target.setHours(Number(jamStr), Number(menitStr), 0, 0);
+          if (target > now) {
+            targetInfo = {
+              nama: urutan[i].nama,
+              jamSholat: urutan[i].waktu,
+              selisihMs: target - now
+            };
+            break;
+          }
+        }
+
+        if (!targetInfo) {
+          const [subuhJam, subuhMenit] = jadwalHarian.Shubuh.split(":");
+          const targetBesok = new Date(now);
+          targetBesok.setDate(targetBesok.getDate() + 1);
+          targetBesok.setHours(Number(subuhJam), Number(subuhMenit), 0, 0);
+          targetInfo = {
+            nama: "SHUBUH",
+            jamSholat: jadwalHarian.Shubuh,
+            selisihMs: targetBesok - now
+          };
+        }
+
+        const totalMenit = Math.ceil(targetInfo.selisihMs / 60000);
+        const sisaJam = Math.floor(totalMenit / 60);
+        const sisaMenit = totalMenit % 60;
+        const namaTampil = (now.getDay() === 5 && targetInfo.nama === "DZUHUR")
+          ? "SHOLAT JUM'AT"
+          : `SHOLAT ${targetInfo.nama}`;
+
+        if (totalMenit <= 1) {
+          return `SEBENTAR LAGI MASUK WAKTU ${namaTampil} (${targetInfo.jamSholat} WIB)`;
+        }
+        return `${sisaJam} JAM - ${sisaMenit} MENIT MENUJU WAKTU ${namaTampil} (${targetInfo.jamSholat} WIB)`;
+      }
+
+      function buatTeksTanggalMasehiHijriyah(now) {
+        const namaHari = NAMA_HARI_ID[now.getDay()] || "AHAD";
+        const tglM = pad2(now.getDate());
+        const blnM = CFG.namaBulanMasehi[now.getMonth()];
+        const thnM = now.getFullYear();
+        const teksMasehi = `${tglM} ${blnM} ${thnM} M`;
+        const teksHijriyah = `${infoHijriyah.hari} ${infoHijriyah.bulanNama} ${infoHijriyah.tahun} H`;
+        return `${namaHari}, ${teksMasehi} / ${teksHijriyah}`;
+      }
+      function gambarJamTanggalBawah(now, offsetY = 0) {
+        const clipBawah = { x: 0, y: 8, w: 96, h: 8 };
+        const j = pad2(now.getHours());
+        const m = pad2(now.getMinutes());
+        const kedipSembunyi = now.getMilliseconds() >= 500;
+        const teksJam = `${j}:${m}`;
+        const lebarJam = ukurLebarTeks(teksJam, FONT_STD, 1);
+        const xJam = Math.floor((32 - lebarJam) / 2);
+        gambarTeks(teksJam, xJam, 9 + offsetY, FONT_STD, 1, clipBawah, kedipSembunyi);
+
+        const tgl = pad2(now.getDate());
+        const bln = pad2(now.getMonth() + 1);
+        const thn = now.getFullYear();
+        const teksTgl = `${tgl}-${bln}-${thn}`;
+        const lebarTgl = ukurLebarTeks(teksTgl, FONT_STD, 1);
+        const xTgl = 32 + Math.floor((64 - lebarTgl) / 2);
+        gambarTeks(teksTgl, xTgl, 9 + offsetY, FONT_STD, 1, clipBawah, false);
+      }
+
+      function animasiVertikal(durasiMs, fungsiGambarFrame) {
+        return new Promise((resolve) => {
+          const mulai = performance.now();
+          function step(sekarang) {
+            const t = Math.min(1, (sekarang - mulai) / durasiMs);
+            const ease = 1 - Math.pow(1 - t, 3);
+            fungsiGambarFrame(ease);
+            renderLED();
+            if (t < 1) {
+              requestAnimationFrame(step);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      function jalankanRunningTextP10(teks, barisY, kecepatanPxPerDetik, fungsiLatarTambahan) {
+        return new Promise((resolve) => {
+          const lebarTeks = ukurLebarTeks(teks, FONT_STD, 1);
+          const kolomPerDetik = Math.max(12, kecepatanPxPerDetik * 0.23);
+          let posX = COLS;
+          const batasAkhir = -lebarTeks - 4;
+          let waktuLalu = performance.now();
+
+          function frame(waktuKini) {
+            const dt = (waktuKini - waktuLalu) / 1000;
+            waktuLalu = waktuKini;
+            posX -= kolomPerDetik * dt;
+
+            clearGrid();
+            if (fungsiLatarTambahan) {
+              fungsiLatarTambahan(getWaktuLokal());
+            }
+
+            if (posX > batasAkhir) {
+              gambarTeks(teks, posX, barisY, FONT_STD, 1, { x: 0, y: barisY, w: 96, h: 7 }, false);
+              renderLED();
+              requestAnimationFrame(frame);
+            } else {
+              renderLED();
+              resolve();
+            }
+          }
+          requestAnimationFrame(frame);
+        });
+      }
+      async function jalankanFase1() {
+        const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
+
+        await jalankanRunningTextP10(
+          CFG.teksLokasi,
+          0,
+          CFG.pengaturanWaktu.kecepatanTeksLokasi,
+          (now) => gambarJamTanggalBawah(now, 0)
+        );
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamTanggalBawah(getWaktuLokal(), Math.round(ease * 8));
+        });
+        await tunggu(120);
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamTanggalBawah(getWaktuLokal(), Math.round((1 - ease) * 8));
+        });
+
+        const teksSholat = buatTeksHitungMundurSholat(getWaktuLokal());
+        await jalankanRunningTextP10(
+          teksSholat,
+          0,
+          CFG.pengaturanWaktu.kecepatanTeksSholat,
+          (now) => gambarJamTanggalBawah(now, 0)
+        );
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamTanggalBawah(getWaktuLokal(), Math.round(ease * 8));
+        });
+      }
+
+      function gambarJamBesarFull(now, offsetY = 0) {
+        const j = pad2(now.getHours());
+        const m = pad2(now.getMinutes());
+        const d = pad2(now.getSeconds());
+        const teks = `${j}:${m}:${d}`;
+        const lebar = ukurLebarTeks(teks, FONT_BIG, 2);
+        const startX = Math.floor((COLS - lebar) / 2);
+        gambarTeks(teks, startX, 1 + offsetY, FONT_BIG, 2);
+      }
+
+      async function jalankanFase2() {
+        const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamBesarFull(getWaktuLokal(), Math.round((1 - ease) * 16));
+        });
+
+        const mulai = performance.now();
+        await new Promise((resolve) => {
+          function tick(sekarang) {
+            clearGrid();
+            gambarJamBesarFull(getWaktuLokal(), 0);
+            renderLED();
+            if (sekarang - mulai < CFG.pengaturanWaktu.durasiJamBesarMs) {
+              requestAnimationFrame(tick);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamBesarFull(getWaktuLokal(), Math.round(ease * 16));
+        });
+      }
+      function gambarJamDetikAtas(now, offsetY = 0) {
+        const clipAtas = { x: 0, y: 0, w: 96, h: 7 };
+        const j = pad2(now.getHours());
+        const m = pad2(now.getMinutes());
+        const d = pad2(now.getSeconds());
+        const teks = `${j}:${m}:${d}`;
+        const lebar = ukurLebarTeks(teks, FONT_STD, 1);
+        const startX = Math.floor((COLS - lebar) / 2);
+        gambarTeks(teks, startX, 0 + offsetY, FONT_STD, 1, clipAtas, false);
+      }
+
+      async function jalankanFase3() {
+        const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamDetikAtas(getWaktuLokal(), Math.round(-(1 - ease) * 7));
+        });
+
+        const teksTanggal = buatTeksTanggalMasehiHijriyah(getWaktuLokal());
+        await jalankanRunningTextP10(
+          teksTanggal,
+          9,
+          CFG.pengaturanWaktu.kecepatanTeksTanggal,
+          (now) => gambarJamDetikAtas(now, 0)
+        );
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          gambarJamDetikAtas(getWaktuLokal(), Math.round(-ease * 7));
+        });
+      }
+      function gambarJamKolomHijau(now, offsetY = 0) {
+        const j = pad2(now.getHours());
+        const m = pad2(now.getMinutes());
+        const kedipSembunyi = now.getMilliseconds() >= 500;
+        const teks = `${j}:${m}`;
+        const lebar = ukurLebarTeks(teks, FONT_MED, 1);
+        const startX = Math.floor((32 - lebar) / 2);
+        gambarTeks(teks, startX, 1 + offsetY, FONT_MED, 1, { x: 0, y: 0, w: 32, h: 16 }, kedipSembunyi);
+      }
+
+      function gambarSlotSholatKanan(label, jamWaktu, offsetY = 0) {
+        const clipKanan = { x: 32, y: 0, w: 64, h: 16 };
+        const lebarLabel = ukurLebarTeks(label, FONT_STD, 1);
+        const xLabel = 32 + Math.floor((64 - lebarLabel) / 2);
+        gambarTeks(label, xLabel, 0 + offsetY, FONT_STD, 1, clipKanan, false);
+
+        const lebarJam = ukurLebarTeks(jamWaktu, FONT_STD, 1);
+        const xJam = 32 + Math.floor((64 - lebarJam) / 2);
+        gambarTeks(jamWaktu, xJam, 9 + offsetY, FONT_STD, 1, clipKanan, false);
+      }
+
+      function tahanFase4DenganJamLive(durasiMs, label, jamWaktu) {
+        const mulai = performance.now();
+        return new Promise((resolve) => {
+          function tick(sekarang) {
+            clearGrid();
+            const now = getWaktuLokal();
+            gambarJamKolomHijau(now, 0);
+            gambarSlotSholatKanan(label, jamWaktu, 0);
+            renderLED();
+            if (sekarang - mulai < durasiMs) {
+              requestAnimationFrame(tick);
+            } else {
+              resolve();
+            }
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      async function jalankanFase4() {
+        const daftar = CFG.daftarTampilFase4;
+        if (!daftar || daftar.length === 0) return;
+
+        const durAnim = CFG.pengaturanWaktu.durasiAnimasiTransisiMs;
+        const durSlot = CFG.pengaturanWaktu.durasiPerWaktuSholatMs;
+
+        const labelAwal = daftar[0].label;
+        const jamAwal = jadwalHarian[daftar[0].key] || "00:00";
+
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          const dy = Math.round((1 - ease) * 16);
+          gambarJamKolomHijau(getWaktuLokal(), dy);
+          gambarSlotSholatKanan(labelAwal, jamAwal, dy);
+        });
+
+        await tahanFase4DenganJamLive(durSlot, labelAwal, jamAwal);
+
+        for (let i = 1; i < daftar.length; i++) {
+          const labelLama = daftar[i - 1].label;
+          const jamLama = jadwalHarian[daftar[i - 1].key] || "00:00";
+          const labelBaru = daftar[i].label;
+          const jamBaru = jadwalHarian[daftar[i].key] || "00:00";
+
+          await animasiVertikal(Math.round(durAnim * 0.7), (ease) => {
+            clearGrid();
+            gambarJamKolomHijau(getWaktuLokal(), 0);
+            gambarSlotSholatKanan(labelLama, jamLama, Math.round(-ease * 16));
+          });
+
+          await animasiVertikal(Math.round(durAnim * 0.7), (ease) => {
+            clearGrid();
+            gambarJamKolomHijau(getWaktuLokal(), 0);
+            gambarSlotSholatKanan(labelBaru, jamBaru, Math.round((1 - ease) * 16));
+          });
+
+          await tahanFase4DenganJamLive(durSlot, labelBaru, jamBaru);
+        }
+
+        const labelAkhir = daftar[daftar.length - 1].label;
+        const jamAkhir = jadwalHarian[daftar[daftar.length - 1].key] || "00:00";
+        await animasiVertikal(durAnim, (ease) => {
+          clearGrid();
+          const dy = Math.round(ease * 16);
+          gambarJamKolomHijau(getWaktuLokal(), dy);
+          gambarSlotSholatKanan(labelAkhir, jamAkhir, dy);
+        });
+      }
+      let tanggalAktif = formatKeyTanggal(getWaktuLokal());
+      setInterval(() => {
+        const sekarang = getWaktuLokal();
+        const keyBaru = formatKeyTanggal(sekarang);
+        if (keyBaru !== tanggalAktif) {
+          tanggalAktif = keyBaru;
+          muatJadwalDanHijriyah();
+        }
+      }, 5000);
+
+      async function mulaiSiklusUtama() {
+        while (true) {
+          await jalankanFase1();
+          await jalankanFase2();
+          await jalankanFase3();
+          await jalankanFase4();
+        }
+      }
+
+      function kirimUkuranKeInduk() {
+        renderLED();
+        const wrapper = document.querySelector(".led-wrapper");
+        if (wrapper && window.parent !== window) {
+          const tinggiAsli = Math.ceil(wrapper.getBoundingClientRect().height);
+          window.parent.postMessage({ tipe: "RESIZE_PANEL_LED", tinggi: tinggiAsli }, "*");
+        }
+      }
+
+      window.addEventListener("resize", kirimUkuranKeInduk);
+      window.addEventListener("load", kirimUkuranKeInduk);
+      kirimUkuranKeInduk();
+
+      muatJadwalDanHijriyah().then(() => {
+        kirimUkuranKeInduk();
+        mulaiSiklusUtama();
+      });
+    })();
+  </script>
+</body>
+</html>
