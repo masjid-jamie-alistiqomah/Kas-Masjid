@@ -67,18 +67,27 @@ Untuk mewujudkan transparansi dua arah, portal ini dilengkapi dengan **Forum Ter
 
 ---
 
-## 📂 Struktur Repositori Sistem
 ```text
 Kas-Masjid/
-├── index.html              # Antarmuka utama portal web (4 menu navigasi & jam LED)
-├── saran.html              # Antarmuka halaman Forum Terbuka (Ruang Aspirasi & Tanya Jawab)
-├── README.md               # Dokumentasi resmi & daftar aset wakaf
-├── banner-masjid.webp      # Banner utama header portal versi desktop
-├── banner-masjid-hp.webp   # Banner responsif header portal versi perangkat seluler (HP)
-├── favicon.png             # Ikon tab browser (favicon) portal masjid
-├── data-kematian.json      # Data pencatatan keuangan dana kematian
-├── data-kas/               # Direktori arsip Kas Jum'at (daftar.json & lembar-X.json)
-└── data-wakaf/             # Direktori arsip Keuangan Wakaf (daftar.json & wakaf-X.json)
+├── index.html                      # Antarmuka utama portal web informasi masjid
+├── data-kematian.json              # Data pencatatan keuangan & informasi dana kematian
+├── README.md                       # Dokumentasi resmi proyek & daftar aset wakaf
+├── assets/                         # Direktori aset visual, konfigurasi skrip, & halaman tambahan
+│   ├── aset-wakaf.webp             # Gambar ilustrasi/dokumentasi aset wakaf masjid
+│   ├── banner-masjid.webp          # Banner utama header portal versi desktop
+│   ├── banner-masjid-hp.webp       # Banner responsif header portal versi perangkat seluler (HP)
+│   ├── favicon.webp                # Ikon tab browser (favicon) portal masjid
+│   ├── config.js                   # Skrip konfigurasi global sistem & pengaturan portal
+│   ├── info-wakaf.js               # Skrip logika untuk memuat & menampilkan data wakaf
+│   ├── panel-led.html              # Antarmuka tampilan layar informasi / jadwal LED masjid
+│   └── saran.html                  # Antarmuka halaman Forum Terbuka (Ruang Aspirasi & Tanya Jawab)
+├── data-kas/                       # Direktori arsip pencatatan keuangan Kas Jum'at
+│   ├── daftar.json                 # Indeks atau daftar rekapitulasi seluruh lembar kas
+│   └── lembar-1.json .. 14.json    # Rincian data transaksi kas per lembar (lembar-1 hingga lembar-14)
+└── data-wakaf/                     # Direktori arsip pencatatan Keuangan & Aset Wakaf
+    ├── daftar.json                 # Indeks atau daftar rekapitulasi program/data wakaf
+    ├── waqaf-1.json                # Rincian data wakaf bagian pertama
+    └── waqaf-2.json                # Rincian data wakaf bagian kedua
 ```
 
 ---
