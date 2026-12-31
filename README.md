@@ -14,9 +14,23 @@ Selamat datang di portal resmi **Sistem Informasi Keuangan dan Aset Wakaf** **Ma
 ## 📜 Daftar Aset Tanah Wakaf Masjid 
 Berikut adalah rekapitulasi data tanah wakaf yang dikelola dan tercatat secara resmi oleh Pengelola Masjid Jamie Al-Istiqomah:
 
-<img src="aset-wakaf.png" alt="Daftar Aset Tanah Wakaf Masjid" style="max-width: 100%; height: auto;">
+| No | Nama Wakif (Pemberi Wakaf) | Luas Tanah | Lokasi Aset |
+| :---: | :--- | :---: | :--- |
+| 1 | Bp. Solihin | 20 Bata | Ciganea |
+| 2 | Bp. Encon / Ema Uka | 10 Bata | Sawah Lega |
+| 3 | Ibu Hj. Komariah / Hj. Toto | 15 Bata | Rorogan Tengah |
+| 4 | Bp. H. Umar + Ibu Hj. Komariah | 10 Bata | Kebon Gede |
+| 5 | Bp. H. Abas + Ibu Hj. Cioh | 20 Bata | Legok H. Mas'ud |
+| 6 | Bp. H. Abas + Ibu Hj. Cioh | 15 Bata | Kebon Gede |
+| 7 | Bp. Eman bin Jai | 10 Bata | Kebon Gede |
+| 8 | Bp. H. Sirad | 20 Bata | Kaler Sisi Lembur |
+| 9 | Ibu Empat | 10 Bata | Legok Icakan |
+| 10 | Mama H. Maosul | 15 Bata | Legok Icakan |
+| 11 | Bp. Winarja + Ibu Arnasih | 20 Bata | Kebon Gede |
+| 12 | Bp. H. Ili Romli RJP | 20 Bata | Cisurian Astana Palih Kulon |
+| 13 | Bp. Suherman + Ibu Nani | 10 Bata | Blok Heler |
 
-> *Total keseluruhan tercatat **13 bidang tanah wakaf** dengan total luas **195 Bata**. Adapun catatan pemasukan hasil wakaf dapat dilihat secara transparan pada menu Keuangan Wakaf di halaman portal web, sedangkan rincian teknis pengelolaan di lapangan tercatat pada pembukuan fisik dan dapat ditanyakan langsung kepada Pengelola Masjid.).*
+> *Total keseluruhan tercatat **13 bidang tanah wakaf** dengan total luas **195 Bata**. Adapun catatan pemasukan hasil wakaf dapat dilihat secara transparan pada menu Keuangan Wakaf di halaman portal web, sedangkan rincian teknis pengelolaan di lapangan tercatat pada pembukuan fisik dan dapat ditanyakan langsung kepada Pengelola Masjid.*
 
 ---
 
@@ -59,7 +73,6 @@ Kas-Masjid/
 ├── index.html              # Antarmuka utama portal web (4 menu navigasi & jam LED)
 ├── saran.html              # Antarmuka halaman Forum Terbuka (Ruang Aspirasi & Tanya Jawab)
 ├── README.md               # Dokumentasi resmi & daftar aset wakaf
-├── aset-wakaf.png          # Gambar tabel rekapitulasi daftar aset tanah wakaf
 ├── banner-masjid.webp      # Banner utama header portal versi desktop
 ├── banner-masjid-hp.webp   # Banner responsif header portal versi perangkat seluler (HP)
 ├── favicon.png             # Ikon tab browser (favicon) portal masjid

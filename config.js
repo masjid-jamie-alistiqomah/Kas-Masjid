@@ -5,7 +5,7 @@
 
 window.LED_CONFIG = {
   // 1. Teks Alamat Lokasi (Tampil pada Fase 1 - Sesi Pertama)
-  teksLokasi: "SELAMAT DATANG DI PORTAL KEUANGAN MASJID JAMIE AL-ISTIQOMAH KP. KARANG IYUH RT 03 RW 05 DESA RAJAMANDALA KECAMATAN RAJAPOLAH KABUPATEN TASIKMALAYA",
+  teksLokasi: "SELAMAT DATANG DI PORTAL KEUANGAN MASJID JAMIE AL-ISTIQOMAH KP. KARANG IYUH RT 03 RW 05 DESA RAJAMANDALA-RAJAPOLAH-TASIKMALAYA.",
 
   // 1B. Teks Peringatan & Ajakan Sholat (Tampil 5 Menit Sebelum s/d 5 Menit Sesudah Adzan)
   // Gunakan {SHOLAT} untuk nama sholat otomatis (misal: SHOLAT DZUHUR / SHOLAT JUM'AT)
